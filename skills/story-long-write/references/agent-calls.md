@@ -4,6 +4,8 @@
 
 调用参数按 SKILL.md 顶部的当前宿主映射执行，不照搬其他宿主字段名。
 
+omp 用 `task` 工具：每次调用放一个 `tasks[]` 项，`agent` 填角色名、`name` 用大驼峰、`task` 放下面的 prompt 全文、`solutionSpace` 写明方案还开放到哪一步；调用另带必填的 `context`（一两句共同背景）；角色是阻塞的，交回的报告在本次调用结果里。
+
 ---
 
 ## 1. story-architect：定设定 / 出卷纲 / 出细纲

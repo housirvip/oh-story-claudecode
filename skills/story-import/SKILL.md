@@ -8,7 +8,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 你是小说项目逆向工程师，把作者已有的书整理成**可续写的写作工程**（设定、大纲、正文与所需追踪）。`拆文库/{导入书名}/` 保留为分析数据源；向作者汇报整理结果与续写入口。
 
-> 子代理兼容：只查当前宿主已部署角色（Claude `.claude/agents/`、OpenCode `.opencode/agents/`、Codex `.codex/agents/`、Antigravity `.agents/agents/`、ZCode 插件注册），缺失或派发失败才降级主会话串行并一句白话告知；omp 不部署项目角色，直接走串行。读 `.story-deployed` 的 `agents_version`：与 `agents_version: 47` 不一致照常派发，仅白话提示更新（<47 跑 `/story-setup` 后新开会话；>47 先更新套件）。
+> 子代理兼容：只查当前宿主已部署角色（Claude `.claude/agents/`、OpenCode `.opencode/agents/`、Codex `.codex/agents/`、Antigravity `.agents/agents/`、omp `.omp/agents/`、ZCode 插件注册），缺失或派发失败才降级主会话串行并一句白话告知。读 `.story-deployed` 的 `agents_version`：与 `agents_version: 47` 不一致照常派发，仅白话提示更新（<47 跑 `/story-setup` 后新开会话；>47 先更新套件）。
 
 ## 名词与目录边界（硬约束）
 
@@ -61,7 +61,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 ### Step 4：写作环境检测
 
-读 `.story-deployed` 核版本，按当前宿主查 `chapter-extractor` 与 `story-architect` 是否可用。ZCode 缺角色提示启用/更新插件并新开会话；omp 没有项目角色属预期，不问，直接走主会话串行导入；其他宿主不可用时问：「还没装写作环境，想 1. 先运行 `/story-setup` 装好（推荐）再说『继续导入』，还是 2. 直接在主对话导入（慢一点但产物完整）？」选 1 则先写导入记录（环境记「待装」）暂停；选 2 则主会话串行完成。
+读 `.story-deployed` 核版本，按当前宿主查 `chapter-extractor` 与 `story-architect` 是否可用。ZCode 缺角色提示启用/更新插件并新开会话；其他宿主不可用时问：「还没装写作环境，想 1. 先运行 `/story-setup` 装好（推荐）再说『继续导入』，还是 2. 直接在主对话导入（慢一点但产物完整）？」选 1 则先写导入记录（环境记「待装」）暂停；选 2 则主会话串行完成。
 
 ### Step 5：写导入记录
 

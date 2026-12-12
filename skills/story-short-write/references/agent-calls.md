@@ -2,7 +2,7 @@
 
 > 谁读：仅当作者明确要求把写正文或精修去味交给 `narrative-writer` 时读取；直接写作与去味不读。
 
-下文只列传给 `narrative-writer` 的内容边界；具体派发字段按 `SKILL.md` 顶部的当前宿主映射。
+下文只列传给 `narrative-writer` 的内容边界；具体派发字段按 `SKILL.md` 顶部的当前宿主映射。omp 用 `task` 工具：`tasks[]` 项的 `agent` 填 `narrative-writer`，下面的内容摘进同一项的 `task`，调用另带必填的 `context`（一两句共同背景）。
 
 ## 1. 派写正文
 
