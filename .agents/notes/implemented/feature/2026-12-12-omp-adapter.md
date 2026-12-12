@@ -2,7 +2,7 @@
 
 Status: implemented
 Date: 2026-12-12
-Related: [五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)、[story-setup 按宿主拆分](../architecture/2026-09-26-setup-by-host.md)
+Related: [五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)、[story-setup 按宿主拆分](../architecture/2026-09-26-setup-by-host.md)、[omp 部署 7 个分工助手](2026-12-12-omp-agents.md)（翻转本篇「不部署助手」的决定）
 
 ## Problem
 
@@ -55,7 +55,7 @@ omp 每个目录深度只发一份说明文件。omp 19.5.1 上截获 8 组真�
 因此分两层：
 
 1. 指令块写进 omp 实际会读的那一份。项目里已有 `.omp/AGENTS.md` 就合并进它，不新建（新建会整份遮住项目根的说明）；没有它、但项目根有 `CLAUDE.md` 或 `.claude/CLAUDE.md` 时不写，因为那是 Claude 的说明文件；都没有（omp-only 项目、只部署过 ZCode 等读 `AGENTS.md` 的项目）才合并进根 `AGENTS.md`，内容与其他宿主的管理块对齐（路由表、文件结构、协作约定、Compact 后恢复）。
-2. 每次 `context` 消息开头固定带一条 omp 宿主须知：当前宿主是 omp、Skill 直接读 `skill://名字`、`/story-*` 命令可用、没有分工助手。它不依赖任何说明文件，指令块没写或读不到时靠它补上 omp 与 Claude Code 的差异。
+2. 每次 `context` 消息开头固定带一条 omp 宿主须知：当前宿主是 omp、Skill 直接读 `skill://名字`、`/story-*` 命令可用。它不依赖任何说明文件，指令块没写或读不到时靠它补上 omp 与 Claude Code 的差异。（分工助手那一句后来改成按部署现状写，见 [omp 部署 7 个分工助手](2026-12-12-omp-agents.md)。）
 
 ### 守卫与测试
 
@@ -66,6 +66,8 @@ omp 每个目录深度只发一份说明文件。omp 19.5.1 上截获 8 组真�
 ### 边界
 
 Phase 1 不部署 omp 规则与 7 个专业助手：不创建 `.omp/agents/`、`.omp/rules/`，不修改用户主目录。涉及助手的 skill 按既有 solo/direct 降级，`story`、`story-import`、`story-review`、`story-short-write` 的 SKILL.md 写明 omp 下直接串行。
+
+助手这一条已翻转：7 个角色部署为 omp 任务助手，见 [omp 部署 7 个分工助手](2026-12-12-omp-agents.md)。规则仍不部署。
 
 ## Alternatives considered
 
@@ -79,7 +81,7 @@ Phase 1 不部署 omp 规则与 7 个专业助手：不创建 `.omp/agents/`、`
 - **会话上下文每个会话算一次并缓存（对齐 Claude Code 的 SessionStart）。** 最强理由：与 SessionStart 语义一致，每会话只付一次成本。不用：实测一个真实长篇项目一次约 4–9 毫秒，每次请求现算的代价可以忽略，而缓存会漏掉会话中途新建的书目与缺口（测试里就出现过空结果被缓存、之后永远不注入的缺陷）。
 - **不复制 skill 到 `.omp/skills/`，只靠 omp 读 `.claude/skills/`。** 最强理由：已部署 Claude Code 的项目里什么都不用装，14 个 skill 已经可见。不用：omp-only 项目没有 `.claude/skills/`；而且从项目副本重跑部署时，执行目录必须是含 omp 适配器的 `.omp/skills/story-setup/`。
 - **命令正文写 `skill://<name>/SKILL.md`。** 最强理由：与 omp 系统提示里列出的地址一模一样。不用：仓库守卫把 `<skill>/SKILL.md` 判为跨 skill 引用；裸 `skill://<name>` 在 omp 里读到的就是 SKILL.md（`omp read skill://story` 实测），改用裸地址。
-- **部署 7 个专业助手与规则。** 最强理由：omp 下也能恢复分工写作。不用：omp 的任务助手定义契约、`skills` 白名单与 `task` 的 `agent` 派发和 Claude 模板差异大，需要单独设计；先按 solo/direct 降级，新增时另开笔记。
+- **部署 7 个专业助手与规则。** 最强理由：omp 下也能恢复分工写作。不用：omp 的任务助手定义契约、`skills` 白名单与 `task` 的 `agent` 派发和 Claude 模板差异大，需要单独设计；先按 solo/direct 降级，新增时另开笔记。→ 已另开并落地：[omp 部署 7 个分工助手](2026-12-12-omp-agents.md)。
 
 ## Consequences
 
@@ -93,7 +95,7 @@ Phase 1 不部署 omp 规则与 7 个专业助手：不创建 `.omp/agents/`、`
 
 - 多一个宿主要维护：新增 skill 或改 `edit` 补丁格式、改 omp 事件面时都要同步 `references/omp/` 与适配器。
 - 事件面只按 omp 19.5 的文档与源码核对、在 19.5.1 上实测，更早版本未验证。
-- omp 下没有分工助手与规则，审稿、排纲、写正文由当前对话单独完成，长篇效率低于 Claude Code / ZCode。
+- omp 下没有分工助手与规则，审稿、排纲、写正文由当前对话单独完成，长篇效率低于 Claude Code / ZCode。（助手后来由 [omp 部署 7 个分工助手](2026-12-12-omp-agents.md) 补上；规则仍不部署。）
 - `.omp/commands/` 里被 `.gitignore` 规则直接匹配到的命令会静默消失；部署算法用 `git check-ignore` 检查并写进报告，不改作者的 `.gitignore`。
 - 项目 `.omp/skills/` 是部署快照，会遮蔽全局安装的新包；升级后要从更新后的安装副本重跑。
 

@@ -220,7 +220,7 @@ bash scripts/check-zcode-adapter.sh
 
 ## OpenCode 模板同步
 
-本项目同时支持 Claude Code、Google Antigravity、OpenCode、Codex、ZCode、OpenClaw、Reasonix 和 omp（Phase 1）。OpenCode 只适配 2.x（npm 包 `@opencode/cli`；停在 1.x 的 `opencode-ai` 不再支持，story-setup 部署前按版本拦截）。OpenCode 的 agents（`.opencode/agents/*.md`）与 slash commands（`.opencode/commands/*.md`）由 `skills/story-setup/scripts/generate-opencode-assets.mjs` 在部署时从 Claude Code 模板动态生成；项目指令模板 `skills/story-setup/references/opencode/AGENTS.md.tmpl` 也由同一脚本同步。
+本项目同时支持 Claude Code、Google Antigravity、OpenCode、Codex、ZCode、OpenClaw、Reasonix 和 omp。OpenCode 只适配 2.x（npm 包 `@opencode/cli`；停在 1.x 的 `opencode-ai` 不再支持，story-setup 部署前按版本拦截）。OpenCode 的 agents（`.opencode/agents/*.md`）与 slash commands（`.opencode/commands/*.md`）由 `skills/story-setup/scripts/generate-opencode-assets.mjs` 在部署时从 Claude Code 模板动态生成；项目指令模板 `skills/story-setup/references/opencode/AGENTS.md.tmpl` 也由同一脚本同步。
 
 ### 何时需要同步
 
@@ -374,20 +374,21 @@ REASONIX_REAL_CHECK=1 bash scripts/check-reasonix-adapter.sh  # 本机安装 rea
 
 omp（oh-my-pi，pi-coding-agent 的分支）采用「Claude 兼容 skill 发现 + `story-setup` 项目部署」双入口，没有 omp 插件清单：
 
-- omp 自带 Claude Code 提供方，读项目 `.claude/skills/*/SKILL.md` 与全局 `~/.agents/skills/` 发现 14 个 skill；`story-setup` 的 `target_cli=omp` 另把 14 个 skill 整份复制到 `.omp/skills/`（omp 原生位置，优先级最高；项目 `.claude/skills/` 里已有这 14 个 oh-story 目录时一并刷新，两份内容不同时同一个 skill 会列成 `story` 和 `claude/story` 两条）、14 条命令放到 `.omp/commands/`、Hook 放到 `.omp/hooks/pre/`。指令块 `oh-story:omp` 写进 omp 实际会读的那份说明文件。omp 每个目录深度只发一份说明文件，截获真实请求量出的优先级是 `.omp/AGENTS.md` > `.claude/CLAUDE.md` > 根 `CLAUDE.md` = 根 `AGENTS.md`（并列时发 `CLAUDE.md`），只有 `.claude/`、`.omp/` 目录时不影响。所以项目里已有 `.omp/AGENTS.md` 就合并进它（不新建，新建会遮住项目根的说明）；只有 Claude 的说明文件时跳过，靠 Hook 带宿主须知；都没有才合并进根 `AGENTS.md`。
+- omp 自带 Claude Code 提供方，读项目 `.claude/skills/*/SKILL.md` 与全局 `~/.agents/skills/` 发现 14 个 skill；`story-setup` 的 `target_cli=omp` 另把 14 个 skill 整份复制到 `.omp/skills/`（omp 原生位置，优先级最高；项目 `.claude/skills/` 里已有这 14 个 oh-story 目录时一并刷新，两份内容不同时同一个 skill 会列成 `story` 和 `claude/story` 两条）、14 条命令放到 `.omp/commands/`、Hook 放到 `.omp/hooks/pre/`、7 个分工助手放到 `.omp/agents/`。指令块 `oh-story:omp` 写进 omp 实际会读的那份说明文件。omp 每个目录深度只发一份说明文件，截获真实请求量出的优先级是 `.omp/AGENTS.md` > `.claude/CLAUDE.md` > 根 `CLAUDE.md` = 根 `AGENTS.md`（并列时发 `CLAUDE.md`），只有 `.claude/`、`.omp/` 目录时不影响。所以项目里已有 `.omp/AGENTS.md` 就合并进它（不新建，新建会遮住项目根的说明）；只有 Claude 的说明文件时跳过，靠 Hook 带宿主须知；都没有才合并进根 `AGENTS.md`。
 - Hook 入口 `skills/story-setup/references/omp/hooks/pre/story_omp_hook.js` 必须是 **ESM 默认导出工厂**：omp 的扩展加载器把入口固定按 ESM 求值，CommonJS `module.exports = fn` 会报 `Extension does not export a valid factory function`，工厂根本不执行。共享核 `templates/hooks/story_hook_core.js` 部署到 `.omp/hooks/` 这一层（放进 `pre/` 或 `post/` 会被当成第二个扩展加载），适配器用 `createRequire(import.meta.url)` 加载它。Hook 在 omp 进程内运行，不需要 PATH 中的 `node`。
-- 只用稳定事件面：`tool_call`（返回 `{ block, reason }` 阻断、`{ additionalContext }` 提醒）、`tool_result`（写后兜底，`isError` 时不查）、`context`（主会话每次请求尾部带一条不落盘的自定义消息，每次现算不缓存；开头固定一条 omp 宿主须知：读 `skill://`、没有分工助手、`/story-*` 命令，因为 omp 每次只读一份说明文件，`AGENTS.md` 里的 omp 块可能读不到；压缩后的第一次请求换成恢复提醒）、`session.compacting`（返回的 `context` 行进压缩摘要）、`session_compact` / `auto_compaction_end`、`session_shutdown`。子代理会话靠 `ctx.agent.kind === "sub"` 识别：不注入会话上下文，写前/写后守卫照常生效。
+- 只用稳定事件面：`tool_call`（返回 `{ block, reason }` 阻断、`{ additionalContext }` 提醒）、`tool_result`（写后兜底，`isError` 时不查）、`context`（主会话每次请求尾部带一条不落盘的自定义消息，每次现算不缓存；开头固定一条 omp 宿主须知：读 `skill://`、`/story-*` 命令，分工助手怎么用按项目里有没有 `.omp/agents/narrative-writer.md` 现写（旧版部署没有这个目录），因为 omp 每次只读一份说明文件，`AGENTS.md` 里的 omp 块可能读不到；压缩后的第一次请求换成恢复提醒）、`session.compacting`（返回的 `context` 行进压缩摘要）、`session_compact` / `auto_compaction_end`、`session_shutdown`。子代理会话靠 `ctx.agent.kind === "sub"` 识别：不注入会话上下文，写前/写后守卫照常生效。
 - omp 的 `edit` 一次补丁可以改多个文件，目标由 `@@:open <path>` 行声明；事件 `input` 只有 hashline 模式才带派生的 `path` / `paths`。所以适配器自己解析 `@@:open` 行（以 `\` 开头的转义行不算），并兼容 `path` / `paths`。omp 改 edit 补丁格式时要同步这段解析。
 - **适配器绝不向外抛**：omp 的 `tool_call` 处理器抛错或超时会按 fail-CLOSED 拦下工具调用。所有处理器包一层 try/catch，异常放行并 `pi.logger.warn`。
-- omp 用带 gitignore 的 glob 读 `.omp/commands/`：规则直接匹配到命令文件时（实测 `*.md`、`.omp/commands/*.md`、写出具体文件名、`**/.omp/commands/**`）命令静默消失；只忽略目录本身时（`.omp/`、`.omp/commands/`、`.omp/*`）omp 19.5.1 仍会加载，但那是它对 gitignore 支持不完整，不能依赖。skill、hook 与 `.omp/AGENTS.md` 不受 gitignore 影响。部署算法用 `git check-ignore` 检查并写进报告，不改作者的 `.gitignore`。
-- Phase 1 不部署 omp 规则与 7 个专业助手：omp 的任务助手定义契约、`skills` 白名单和 `task` 的 `agent` 派发与 Claude 模板差异大，涉及助手的 skill 走 solo/direct。新增助手适配时另开决策笔记。
+- omp 用带 gitignore 的 glob 读 `.omp/commands/`：规则直接匹配到命令文件时（实测 `*.md`、`.omp/commands/*.md`、写出具体文件名、`**/.omp/commands/**`）命令静默消失；只忽略目录本身时（`.omp/`、`.omp/commands/`、`.omp/*`）omp 19.5.1 仍会加载，但那是它对 gitignore 支持不完整，不能依赖。skill、hook、助手与 `.omp/AGENTS.md` 不受 gitignore 影响（助手是直接列目录发现的）。部署算法用 `git check-ignore` 检查并写进报告，不改作者的 `.gitignore`。
+- 7 个分工助手部署为 omp 任务助手：`python3 scripts/generate-omp-agents.py` 从 Claude 模板生成并提交到 `references/omp/agents/`（`--check` 只读验同步），改模板后重新生成。与模板的差异：`tools` 是白名单（`disallowedTools` 靠不列出对应工具实现，只读角色没有 `write`/`edit`/`bash`）、全部 `blocking: true`（omp 默认把子助手放后台，主会话会在写手交稿前往下走）、`skills: []`、模板钉 haiku 的三个角色用 `@smol`、创作角色继承主会话模型、omp 没有 `maxTurns`、不移植 Claude 的单角色 inline hook。涉及助手的 skill 在宿主映射里写 omp 一项：查 `.omp/agents`，用 `task` 派发（`tasks[]` 项的 `agent` 填角色名）。omp 不部署规则（`.omp/rules/`）。设计取舍见 `.agents/notes/implemented/feature/2026-12-12-omp-agents.md`。
 - 事件面按 omp 19.5 的官方文档与源码（`docs/hooks.md`、`docs/extensions.md`、`src/extensibility/shared-events.ts`）核对，并在 omp 19.5.1 上用 `omp render-system` 实测加载；真实会话里 `context` 消息确实到达模型，是用本地假服务端截获 `-p` 与 `--mode rpc` 两种会话的请求体确认的。判断 omp 发的是哪份说明文件不能看 `omp render-system`：它显示 `AGENTS.md`，真实请求发的却是 `CLAUDE.md`，要用本地假服务端截获请求体来看。改 omp 适配后重跑 `OMP_REAL_CHECK=1`。
 
 ### omp 检查步骤
 
 ```bash
 bash scripts/check-omp-adapter.sh
-OMP_REAL_CHECK=1 bash scripts/check-omp-adapter.sh  # 本机安装 omp 时可选：真实加载 Hook 并验证 14 个项目 Skill 发现
+OMP_REAL_CHECK=1 bash scripts/check-omp-adapter.sh  # 本机安装 omp 时可选：真实加载 Hook，验证 14 个项目 Skill 与 7 个分工助手的发现
+node scripts/test-omp-cli-e2e.mjs  # 本机安装 omp 时可选：假模型驱动真实 omp，验证派发写手、工具白名单、助手会话里的守卫与阻塞交回
 node --test scripts/test-omp-hooks.mjs
 node --test scripts/test-story-hook-core.mjs
 ```
