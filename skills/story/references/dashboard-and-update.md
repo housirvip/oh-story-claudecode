@@ -25,7 +25,7 @@
 
 用户问“有没有新版本”“检查更新”“升级”时执行。**先报告版本，是否安装由用户决定。**
 
-1. **当前版本**：读本 skill 同目录的 `VERSION` 文件；缺失则视为未知。若本 skill 位于写作项目内（如 `skills/`、`.agents/skills/`、`.zcode/skills/`），读到的是项目副本版本。
+1. **当前版本**：读本 skill 同目录的 `VERSION` 文件；缺失则视为未知。若本 skill 位于写作项目内（如 `skills/`、`.agents/skills/`、`.zcode/skills/`、`.omp/skills/`），读到的是项目副本版本。
 2. **最新版本**：优先 `gh release view --json tagName,name,url -R zenstory-ai/oh-story-claudecode` 取 `tagName`；无 `gh` 时用 `curl -fsS --max-time 5 https://api.github.com/repos/zenstory-ai/oh-story-claudecode/releases/latest` 取 `.tag_name`（jq 或 grep）。查不到则告知「暂时拉不到最新版本，可手动看 [Releases](https://github.com/zenstory-ai/oh-story-claudecode/releases)」，不报错。
 3. **比较**：当前版本已知时，去掉 `v` 前缀按语义版本（major.minor.patch）比较；未知时只展示最新稳定版，不判定是否最新。`gh release` 默认取 latest 稳定版，不含 pre-release。
 4. **告知**：
@@ -35,6 +35,6 @@
    - 插件目录（路径含 `plugins/`）：Claude Code 跑 `claude plugin marketplace update oh-story-skills` 再跑 `claude plugin update oh-story@oh-story-skills`，重启后生效；ZCode 在 Plugin Management 刷新市场后更新 `oh-story`。
    - `npx skills` 安装（全局或当前目录）：重跑 `npx skills add zenstory-ai/oh-story-claudecode -y -g`（当前目录安装的去掉 `-g`）。
    - 其他安装方式（如 ClawHub）：按原方式重装最新版。
-   - 写作项目内副本：先按上面对应方式更新安装包，再用新包在项目根运行 `/story-setup` 同步副本；OpenClaw、Reasonix 和通用文件模式需用新包手动覆盖项目 `skills/` 下的 14 个 skill 目录。
+   - 写作项目内副本：先按上面对应方式更新安装包，再用新包在项目根运行 `/story-setup` 同步副本；OpenClaw、Reasonix 和通用文件模式需用新包手动覆盖项目 `skills/` 下的 14 个 skill 目录；omp 的项目副本（`.omp/skills/`）会遮蔽新包，重跑前先把它移出备份，再按新包 README 的 omp 安装说明重新部署。
 
    更新完提示：已部署项目在项目根重跑 `/story-setup` 同步 hooks、agents 和参考资料，然后**新开一个会话**，写作助手才会重新加载。
