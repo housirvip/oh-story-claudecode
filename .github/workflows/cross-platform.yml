@@ -39,7 +39,7 @@ jobs:
           python3 scripts/test-agent-permissions.py
       - name: Check story-setup deployment
         run: bash scripts/check-story-setup-deployment.sh
-      - name: Check 7 host adapters
+      - name: Check 8 host adapters
         run: |
           bash scripts/check-claude-adapter.sh
           bash scripts/check-codex-adapter.sh
@@ -48,6 +48,7 @@ jobs:
           bash scripts/check-openclaw-skills.sh
           bash scripts/check-zcode-adapter.sh
           bash scripts/check-reasonix-adapter.sh
+          bash scripts/check-omp-adapter.sh
       - name: Syntax-check collection scripts
         run: |
           find skills \( -name '*-scraper.js' -o -name 'cdp-utils.js' -o -name 'aggregate-rank.js' -o -name 'setup-cdp-chrome.js' \) -print0 |
@@ -122,7 +123,7 @@ jobs:
       - name: Hook & continuity regressions
         shell: bash
         run: |
-          node --test scripts/test-story-hook-core.mjs scripts/test-claude-hooks.mjs scripts/test-codex-hooks.mjs scripts/test-antigravity-hooks.mjs scripts/test-zcode-hooks.mjs
+          node --test scripts/test-story-hook-core.mjs scripts/test-claude-hooks.mjs scripts/test-codex-hooks.mjs scripts/test-antigravity-hooks.mjs scripts/test-zcode-hooks.mjs scripts/test-omp-hooks.mjs
           node --experimental-strip-types --test scripts/test-opencode-plugin.mjs
       - name: Setup Chrome
         if: matrix.os != 'ubuntu-latest'

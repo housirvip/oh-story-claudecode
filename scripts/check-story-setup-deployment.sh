@@ -11,7 +11,7 @@ HOOKS_DIR="$SKILL_DIR/references/templates/hooks"
 AGENT_REFS_DIR="$SKILL_DIR/references/agent-references"
 SKILL_FILE="$SKILL_DIR/SKILL.md"
 # 入口只留通用流程；各宿主专属部署清单/算法/验证在 references/deploy-<target_cli>.md，入口按宿主只读一份。
-DEPLOY_HOSTS="claude-code opencode codex antigravity zcode openclaw reasonix generic"
+DEPLOY_HOSTS="claude-code opencode codex antigravity zcode openclaw reasonix omp generic"
 deploy_file() { printf '%s/references/deploy-%s.md' "$SKILL_DIR" "$1"; }
 DEPLOY_CLAUDE="$(deploy_file claude-code)"
 DEPLOY_OPENCODE="$(deploy_file opencode)"
@@ -20,6 +20,7 @@ DEPLOY_ANTIGRAVITY="$(deploy_file antigravity)"
 DEPLOY_ZCODE="$(deploy_file zcode)"
 DEPLOY_OPENCLAW="$(deploy_file openclaw)"
 DEPLOY_REASONIX="$(deploy_file reasonix)"
+DEPLOY_OMP="$(deploy_file omp)"
 DEPLOY_GENERIC="$(deploy_file generic)"
 SETTINGS_FILE="$SKILL_DIR/references/templates/settings-hooks.json"
 CLAUDE_MERGE="$SKILL_DIR/scripts/merge-hooks.js"
@@ -202,7 +203,7 @@ for host in $DEPLOY_HOSTS; do
   done
 done
 extra_deploy_files="$(find "$SKILL_DIR/references" -maxdepth 1 -name 'deploy-*.md' | wc -l | tr -d ' ')"
-[ "$extra_deploy_files" = "8" ] || fail "story-setup must ship exactly 8 host deploy files, found $extra_deploy_files"
+[ "$extra_deploy_files" = "9" ] || fail "story-setup must ship exactly 9 host deploy files, found $extra_deploy_files"
 # 能从运行环境判断宿主就不问作者；问也用白话，不再追问部署位置。
 assert_grep '能判断就不问作者' "$SKILL_FILE" "story-setup must detect the current host before asking the author"
 assert_no_grep '让用户选择目标环境' "$SKILL_FILE" "story-setup must not ask first-time authors to pick among all hosts when the host is detectable"
@@ -221,6 +222,8 @@ assert_file "$SKILL_DIR/references/zcode/AGENTS.md.tmpl"
 assert_file "$SKILL_DIR/references/zcode/config.json.patch"
 assert_file "$SKILL_DIR/references/zcode/hooks/hooks.json"
 assert_file "$SKILL_DIR/references/zcode/hooks/story_zcode_hook.js"
+assert_file "$SKILL_DIR/references/omp/AGENTS.md.tmpl"
+assert_file "$SKILL_DIR/references/omp/hooks/pre/story_omp_hook.js"
 assert_file "$SKILL_DIR/references/antigravity/rules/oh-story.md"
 assert_file "$SKILL_DIR/references/antigravity/hooks/hooks.json"
 assert_file "$SKILL_DIR/references/antigravity/hooks/story_antigravity_hook.js"
@@ -230,12 +233,19 @@ assert_file "$SKILL_DIR/scripts/generate-codex-agents.mjs"
 assert_file "$SKILL_DIR/scripts/generate-opencode-assets.mjs"
 assert_file "$SKILL_DIR/scripts/deploy-antigravity-skills.js"
 assert_file "$SKILL_DIR/scripts/merge-hooks.js"
-# OpenCode/Codex/Antigravity/ZCode share the single canonical story_hook_core.js under templates/hooks/
-# and deploy it to each host's runtime hook directory (.opencode/plugins/lib/, .codex/hooks/, etc.).
+# OpenCode/Codex/Antigravity/ZCode/omp share the single canonical story_hook_core.js under templates/hooks/
+# and deploy it to each host's runtime hook directory (.opencode/plugins/lib/, .codex/hooks/, .omp/hooks/, etc.).
 assert_grep 'templates/hooks/story_hook_core\.js' "$DEPLOY_OPENCODE" "deployment manifest missing OpenCode shared prose-guard core"
 assert_grep 'templates/hooks/story_hook_core\.js' "$DEPLOY_CODEX" "deployment manifest missing Codex shared prose-guard core"
 assert_grep 'templates/hooks/story_hook_core\.js' "$DEPLOY_ANTIGRAVITY" "deployment manifest missing Antigravity shared prose-guard core"
 assert_grep 'templates/hooks/story_hook_core\.js' "$DEPLOY_ZCODE" "deployment manifest missing ZCode shared prose-guard core"
+assert_grep 'templates/hooks/story_hook_core\.js' "$DEPLOY_OMP" "deployment manifest missing omp shared prose-guard core"
+assert_grep 'references/omp/AGENTS\.md\.tmpl' "$DEPLOY_OMP" "deployment manifest missing omp AGENTS template"
+assert_grep 'references/omp/commands/' "$DEPLOY_OMP" "deployment manifest missing omp commands"
+assert_grep '\.omp/hooks/pre/story_omp_hook\.js' "$DEPLOY_OMP" "deployment manifest missing the omp hook target"
+assert_grep 'target_cli = omp' "$SKILL_FILE" "story-setup must detect omp projects"
+assert_grep '\.omp/skills/story-setup/references/agent-references' "$DEPLOY_OMP" "story-setup missing omp reference path"
+assert_grep '不创建.*\.omp/agents|不部署.*\.omp/agents' "$DEPLOY_OMP" "story-setup must document omp agent boundary"
 assert_grep 'generate-codex-agents\.mjs' "$DEPLOY_CODEX" "Codex deploy doc must invoke deploy-time generate-codex-agents.mjs"
 assert_grep 'generate-opencode-assets\.mjs' "$DEPLOY_OPENCODE" "OpenCode deploy doc must invoke deploy-time generate-opencode-assets.mjs"
 assert_grep 'references/openclaw/AGENTS\.md\.tmpl' "$DEPLOY_OPENCLAW" "deployment manifest missing OpenClaw AGENTS template"
@@ -252,7 +262,7 @@ assert_grep '不部署.*\.zcode/agents|不创建.*\.zcode/agents' "$DEPLOY_ZCODE
 # 三条 skills-only 路径的 AGENTS 模板分别写在各自部署文件里，不能互相串用。
 for pair in "openclaw:$DEPLOY_OPENCLAW" "reasonix:$DEPLOY_REASONIX" "generic:$DEPLOY_GENERIC"; do
   host="${pair%%:*}"; file="${pair#*:}"
-  for other in openclaw reasonix generic zcode opencode codex; do
+  for other in openclaw reasonix generic zcode opencode codex omp; do
     [ "$other" = "$host" ] && continue
     assert_no_grep "references/$other/AGENTS\.md\.tmpl" "$file" "deploy-$host.md must not deploy the $other AGENTS template"
   done
@@ -576,7 +586,7 @@ root.mkdir(parents=True)
 templates = {
     "claude-code": refs / "templates/CLAUDE.md.tmpl",
     "opencode": refs / "opencode/AGENTS.md.tmpl",
-    **{h: refs / h / "AGENTS.md.tmpl" for h in ("codex", "zcode", "openclaw", "reasonix", "generic")},
+    **{h: refs / h / "AGENTS.md.tmpl" for h in ("codex", "zcode", "openclaw", "reasonix", "omp", "generic")},
 }
 def run(host, path, name="我的书"):
     proc = subprocess.run(["node", helper, "--host", host, "--template", str(templates[host]),

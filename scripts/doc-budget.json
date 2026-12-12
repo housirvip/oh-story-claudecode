@@ -525,14 +525,24 @@
             "skills/story-setup/references/deploy-zcode.md"
           ],
           "budget": 16500
+        },
+        {
+          "label": "omp",
+          "files": [
+            "skills/story-setup/references/deploy-omp.md"
+          ],
+          "budget": 16500
         }
       ],
-      "why": "v0.8.2：部署按宿主拆分，入口只读当前宿主那一份。 已部署项目的 target_cli 可以是多端组合，各端部署文件在同一次调用里依次整读，登记为叠加。8 端全选最坏约 44.4K，超过 35K 上限，列入 path_ceiling.exempt：这是部署时刻、不写正文，部署文件都是机械清单，常见的 claude-code＋codex＋opencode 约 28K，4 端以内都在 35K 内。",
+      "why": "v0.8.2：部署按宿主拆分，入口只读当前宿主那一份。 已部署项目的 target_cli 可以是多端组合，各端部署文件在同一次调用里依次整读，登记为叠加。9 端全选最坏约 48.7K，超过 35K 上限，列入 path_ceiling.exempt：这是部署时刻、不写正文，部署文件都是机械清单，常见的 claude-code＋codex＋opencode 约 26.5K，4 端以内都在 35K 内。",
       "stacking": {
-        "budget": 44750,
+        "budget": 50500,
         "slots": [
           [
             "antigravity"
+          ],
+          [
+            "omp"
           ],
           [
             "claude-code"

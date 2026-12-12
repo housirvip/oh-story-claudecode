@@ -25,6 +25,7 @@ const HOSTS = Object.freeze([
   "zcode",
   "openclaw",
   "reasonix",
+  "omp",
   "generic",
 ]);
 // 旧模板里有、现模板已删的受管节；迁移旧文件时一并清掉。
