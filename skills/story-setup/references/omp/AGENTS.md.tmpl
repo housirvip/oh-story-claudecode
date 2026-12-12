@@ -1,0 +1,59 @@
+# {项目名} — 网文写作工具集（omp）
+
+本项目已通过 oh-story 接入 omp（oh-my-pi）。要用某个 Skill，读取 `skill://名字/SKILL.md` 并照着执行；作者也可以直接输入 `/skill:名字`，或用下表的 `/story-*` 命令（后面跟要求即可）。
+
+## Skill 路由表
+
+| 命令 | Skill | 说明 |
+|---|---|---|
+| `/story-long-write` | story-long-write | 长篇网文写作（逐章推进） |
+| `/story-short-write` | story-short-write | 短篇网文写作（情绪驱动） |
+| `/story-long-analyze` | story-long-analyze | 长篇小说深度拆解 |
+| `/story-short-analyze` | story-short-analyze | 短篇小说拆文分析 |
+| `/story-long-scan` | story-long-scan | 长篇小说榜单与市场趋势 |
+| `/story-short-scan` | story-short-scan | 短篇小说榜单与情绪风口 |
+| `/story-deslop` | story-deslop | 去除 AI 写作痕迹 |
+| `/story-cover` | story-cover | 生成封面图 |
+| `/story-publish` | story-publish | 发布准备：整理并核对平台书籍资料 |
+| `/story-review` | story-review | 多视角审查；没有分工助手时由当前对话单独完成 |
+| `/story-import` | story-import | 逆向导入已有小说到项目结构 |
+| `/story` | story | 工具箱路由 · 模糊意图自动分发 |
+| `/story-setup` | story-setup | 部署 omp 下的 Skills、命令、写作守卫与 AGENTS.md |
+| `/browser-cdp` | browser-cdp | 浏览器 CDP 工具 |
+
+## 文件结构
+
+- `.omp/skills/` — 项目本地 Skills（oh-story 的 14 个）
+- `.omp/commands/` — 上表里的 `/story-*` 命令
+- `.omp/hooks/pre/` — oh-story 写作守卫，omp 每次开会话自动加载
+- `拆文库/` — 拆文分析结果
+- `{书名}/正文/` — 长篇章节正文
+- `{书名}/正文.md` — 短篇正文
+- `{书名}/设定/` — 角色、世界和题材设定
+- `{书名}/大纲/` — 卷纲、细纲
+- `{书名}/追踪/` — 以 `_tracking-state.json` 为唯一主数据，自动生成固定 7 栏 `上下文.md`、逐章记录、核心角色状态卡、伏笔清单和作者/读者双时间线
+- `{书名}/对标/` — 当前项目引用的对标分析
+
+## omp 项目约定
+
+- 写正文前必须先有对应大纲：长篇需要 `大纲/细纲_第N章*.md`（或区间细纲 `大纲/细纲_第A-B章*.md`），短篇需要 `小节大纲.md`。写文件前有一道机械检查，会拦下缺细纲、细纲空壳或追踪文件损坏的写入；Skill 流程本身也必须遵守，不要换一种写法绕过它。
+- 正文写入后会自动检查落盘、截断、占位符、工程词泄漏、复读和标题重复；字数只由写作流程最后的一次 `chapter check` 测量。
+- omp 下没有部署分工助手：需要 story-architect、narrative-writer、consistency-checker 等角色的步骤，由当前对话直接完成，并用一句白话告诉作者（如「这次由我直接完成」），不提示去装插件或重跑部署。
+- 上下文压缩后，写作守卫会提醒先读 `{书名}/追踪/上下文.md`；按下面「Compact 后恢复上下文」执行。
+
+## 与作者协作
+
+- 回复用作者说话的语言，等后台助手时的进度说明也一样；主体用写书的话说（书、章、大纲、设定），不抛脚本名、字段名或状态名；报错时附原始报错。skill 里标着 `<!-- author-report -->` 的模板块只是格式参考，回复时直接输出其中的文字，不带代码块围栏。
+- 作者要求记住、改掉或忘掉一条写作习惯/偏好时（如「记住：这本书对话用直角引号」），按用户明确类型或当前书类型走 story-long-write / story-short-write 的「作者记忆管理」；无当前书的通用习惯默认交长篇入口，限定本书却无法定位时问哪本书，不要求先建书，写入相应工作区或书目录的 `.story/作者记忆/`；不要存进编程工具自带的记忆。一次性要求直接照做，不记录。
+- 不修改项目里已安装的 skill 文件（`SKILL.md`、`references/`、`scripts/`；story-setup 重新部署时覆盖除外）。skill 脚本报错时停下，把报错和所执行的命令告诉作者，不自行修补绕过。
+
+## Compact 后恢复上下文
+
+恢复写作前确认：
+
+1. 当前书目与已完成章节；
+2. 最近的角色/设定变更；
+3. 未回收伏笔；
+4. 当前章节的情绪和节奏目标。
+
+长篇先读 `{书名}/追踪/上下文.md`；短篇先读 `{书名}/设定.md` 和 `{书名}/小节大纲.md`。

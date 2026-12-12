@@ -12,7 +12,7 @@
 
 以每个目标端对应的 `references/deploy-{target_cli}.md` 里的「部署清单」与「验证」为准（只读目标端那几份），加上 `story-setup/SKILL.md` Phase 3 的部署标记检查，逐项读取目标文件并执行只读校验。skill、agent 与 hooks 清单均沿用部署文件。
 
-- 区分安装的 skill 包和项目部署副本：Claude Code、Codex、OpenCode 的项目路径主要保存 agent、hooks 和参考资料，不要求在那里出现整套 `SKILL.md`。其他端按各自部署清单检查；skills-only 端没有原生 agents/hooks 是预期行为。
+- 区分安装的 skill 包和项目部署副本：Claude Code、Codex、OpenCode 的项目路径主要保存 agent、hooks 和参考资料，不要求在那里出现整套 `SKILL.md`。其他端按各自部署清单检查；skills-only 端没有原生 agents/hooks、omp 端没有项目助手都是预期行为。
 - 参考资料按源目录的相对文件列表逐一核对，包含子目录；只看目录非空或文件数量相同不足以证明完整。源包不可用或源与目标是同一份时，说明无法独立验证完整性，不把它判为通过。
 - 检查 hooks 的配置注册与脚本依赖，不仅检查文件存在；采用各部署文件「验证」中的语法、解析和注册校验，不主动运行可能写入项目的 hook。
 - 文件存在只能说明部署文件就绪。当前会话是否加载了 custom agents、hooks 是否已信任，结合宿主实际暴露的能力和可见状态判断；无法确认时记为「未验证」，不要仅因文件存在就宣称可调用，也不要为体检启动写作任务。

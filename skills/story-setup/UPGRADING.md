@@ -2,12 +2,16 @@
 
 ## 当前版本
 
-助手版本 47（v0.13.0）。已有项目更新技能包后，在项目根重跑 `/story-setup`（Codex 用 `$story-setup`，Antigravity 用 `/skills` 或直接点名），再新开会话。
+助手版本 47（v0.13.0）。已有项目更新技能包后，在项目根重跑 `/story-setup`（Codex 用 `$story-setup`，Antigravity 用 `/skills` 或直接点名，omp 用 `/skill:story-setup`），再新开会话。
 
 - `setup_skill_version: 1.3.15`
 - `agents_version: 47`
 
 `.story-deployed` 字段不全，或 `agents_version` 不是整数、低于 47，都算待更新，重跑 story-setup 即可。项目里的 `agents_version` 大于 47，说明本机技能包比项目旧：先更新 oh-story-claudecode，不要用旧包覆盖。各版本改了什么见仓库根目录 `CHANGELOG.md`。
+
+## 新增 omp（oh-my-pi）适配
+
+用 omp（oh-my-pi）写书的作者：更新技能包后，在 omp 里说「准备写书」或运行 `/skill:story-setup`，它会认出 omp 并部署（认不出时在提问里选 omp）。这一步装上写作守卫（写正文前检查大纲、写后检查落盘）和 `/story-*` 命令，之后新开一个 omp 会话生效；omp 下怎么调用 Skill、没有分工助手这几条，由写作守卫在每次对话里带上。之前给别的工具装过写作环境的项目，会在原有基础上加上 omp，不动别的工具的文件（项目里给 Claude Code 放过的 skill 副本会顺带刷新成同一份）。omp 下没有分工助手，审稿和写作都由当前对话单独完成。
 
 ## 升级步骤
 
