@@ -1,6 +1,6 @@
 # Claude Code skills that are not for coding: a fiction-writing skill pack as the worked example
 
-Agent skills can organize non-coding work. Oh Story (`zenstory-ai/oh-story-claudecode`) is an MIT-licensed set of 14 skills that turns Claude Code, Codex CLI, OpenCode, Google Antigravity, OpenClaw, ZCode and Reasonix into a full workflow for writing serialized fiction: scan bestseller charts, deconstruct top-ranked books, draft chapters with file-based continuity tracking, strip AI-flavored prose, prepare platform book-entry details, generate covers. No code is written by the user; the agent reads and writes Markdown files in a book project.
+Agent skills can organize non-coding work. Oh Story (`zenstory-ai/oh-story-claudecode`) is an MIT-licensed set of 14 skills that turns Claude Code, Codex CLI, OpenCode, Google Antigravity, OpenClaw, ZCode, Reasonix and omp into a full workflow for writing serialized fiction: scan bestseller charts, deconstruct top-ranked books, draft chapters with file-based continuity tracking, strip AI-flavored prose, prepare platform book-entry details, generate covers. No code is written by the user; the agent reads and writes Markdown files in a book project.
 
 ## What a skill is, in one paragraph
 
@@ -31,7 +31,7 @@ The parts that make it more than a prompt collection:
 - **Blocking reference gates.** A chapter is written only after the agent has read the brief, the volume outline and the current tracking state and written down this round's constraints (word range, must-happen, must-not-happen, time anchors).
 - **Layered state on disk and local workbench.** Settings, outlines, prose and tracking live in separate directories. The tracking state card is a fixed 7-section file with a 12 KiB soft warning target (64 KiB hard safety cap), with older records queried as needed instead of loading the full history; `/story dashboard` opens a localhost-only web workbench (`127.0.0.1`) with reading-position restore on reload, one-click chapter/outline navigation (including range outlines), and a draggable split-pane sidebar.
 - **Per-runtime deployers.** One `/story-setup` writes the right files for whichever agent you use (`.claude/`, `.codex/`, `.opencode/`, `.agents/` and so on).
-- **Cross-runtime packaging.** The repo ships `marketplace.json`, `.claude-plugin`, `.zcode-plugin`, and `reasonix-plugin.json` so one skill pack works across seven coding agents.
+- **Cross-runtime packaging.** The repo ships `marketplace.json`, `.claude-plugin`, `.zcode-plugin`, and `reasonix-plugin.json` so one skill pack works across eight coding agents.
 
 ## How a writer uses it
 

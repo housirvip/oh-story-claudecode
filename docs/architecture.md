@@ -23,7 +23,7 @@ Agent 按任务读取 `references/` 中的角色设计、对话、反转等资�
 
 ## 自动化 Hooks
 
-`/story-setup` 为 Claude Code 部署统一 Node.js 18+ Hook 运行时（`run-story-hook.sh` + `story_hook_cli.js` + 与 Codex/OpenCode/ZCode/Antigravity 共享的 `story_hook_core.js`），覆盖 8 个自动化事件：
+`/story-setup` 为 Claude Code 部署统一 Node.js 18+ Hook 运行时（`run-story-hook.sh` + `story_hook_cli.js` + 与 Codex/OpenCode/ZCode/Antigravity/omp 共享的 `story_hook_core.js`），覆盖 8 个自动化事件：
 
 | 事件 | 触发时机 | 功能 |
 |:-----|:---------|:-----|

@@ -54,7 +54,7 @@ English version: [Keep an AI-written novel consistent over 100+ chapters](keep-a
 
 - 追踪文件减少的是「忘事」和「提前知道」这两类硬伤；它不能替作者拿定剧情走向，也不保证零差错。
 - 这套记录的前提是开书阶段把设定和细纲写实。缺细纲时写作会停下确认；v0.7.7 起细纲里没写字数目标也会停下，不再按默认 3000 字硬写。
-- 以上机制运行在你已经在用的编程 Agent 里（Claude Code、Codex CLI、OpenCode、Antigravity、OpenClaw、ZCode、Reasonix），使用托管模型时，写作流程不需要额外的本地 GPU 或模型部署。
+- 以上机制运行在你已经在用的编程 Agent 里（Claude Code、Codex CLI、OpenCode、Antigravity、OpenClaw、ZCode、Reasonix、omp），使用托管模型时，写作流程不需要额外的本地 GPU 或模型部署。
 
 ## 相关
 

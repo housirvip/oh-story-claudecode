@@ -38,7 +38,7 @@ Oh Story 覆盖长篇与短篇网文全流程：**扫榜选材 → 拆解爆款 
 
 - **用文件系统当记忆** — 设定、大纲、正文、追踪分目录保存，追踪数据统一记在 `追踪/_tracking-state.json` 里，自动生成状态卡、伏笔清单、角色状态与「作者真相 / 读者已知」双时间线；压缩上下文或换新会话后照样从文件接着写。
 - **7 个专职角色与读写守卫** — 大纲、正文、一致性检查、人设、考据、书稿检索、拆书抽取各司其职；内置 **36 份五段题材包**（22 长篇 + 14 短篇）按排纲/写正文分节读取，长短篇拆文成果自动带入排纲与正文写作；长篇缺细纲（支持单章与区间细纲）或追踪状态异常时先拦下，上一章未入账等软条件写前提醒，写完自动扫半截断章、大纲词漏入正文与常见 AI 腔（详见[架构与目录说明](docs/architecture.md)、[知识库清单](docs/knowledge-base.md)）。
-- **零依赖 Node.js 18+ 运行时，适配 7 款编程 Agent** — Claude Code · Codex CLI · Google Antigravity · OpenCode · ZCode · OpenClaw · Reasonix；核心检查与五端 hooks 统一基于零依赖 Node.js 18+（Python 3 仅长篇拆文可选人物关系图需要），支持子代理与 hooks 的工具由 `/story-setup` 自动部署，其他能读项目文件的通用 Agent 环境也能按 skill 流程直接用。
+- **零依赖 Node.js 18+ 运行时，适配 8 款编程 Agent** — Claude Code · Codex CLI · Google Antigravity · OpenCode · ZCode · OpenClaw · Reasonix · omp；核心检查与六端 hooks 共用零依赖 JS 核（需 Node.js 18+，omp 端随 omp 运行；Python 3 仅长篇拆文可选人物关系图需要），支持子代理与 hooks 的工具由 `/story-setup` 自动部署，其他能读项目文件的通用 Agent 环境也能按 skill 流程直接用。
 - **面向主流长短篇平台** — 长篇覆盖起点中文网、番茄小说、晋江文学城、七猫小说、刺猬猫；短篇覆盖知乎盐言故事、番茄短篇、七猫短篇、黑岩、点众。
 
 > **套路 = 确定性的情绪满足**
@@ -59,7 +59,7 @@ npx skills add zenstory-ai/oh-story-claudecode -y -g
 安装这个 skill https://github.com/zenstory-ai/oh-story-claudecode
 ```
 
-装好后，在写作项目根目录运行 `/story-setup`（Codex 用 `$story-setup`）部署当前工具支持的 hooks、子代理与参考资料，**随后新开会话**。也可在 [ClawHub](https://clawhub.ai/) 查找，发布范围见 [ClawHub 发布清单](.clawhub/publish.json)。
+装好后，在写作项目根目录运行 `/story-setup`（Codex 用 `$story-setup`，omp 用 `/skill:story-setup`）部署当前工具支持的 hooks、子代理与参考资料，**随后新开会话**。也可在 [ClawHub](https://clawhub.ai/) 查找，发布范围见 [ClawHub 发布清单](.clawhub/publish.json)。
 
 > 各编程 Agent 的部署差异、已知限制与安装排查（Windows `ENOENT`、Antigravity `agy -p`、旧目录残留等）见 **[部署与安装排查](docs/hosts.md)**。版本记录见 [CHANGELOG.md](CHANGELOG.md) 和 [Releases](https://github.com/zenstory-ai/oh-story-claudecode/releases)，旧项目更新见[升级指南](skills/story-setup/UPGRADING.md)。
 
@@ -257,7 +257,7 @@ flowchart LR
 
 | Skill | 触发 | 说明 |
 |:------|:-----|:-----|
-| `story-setup` | `/story-setup` `$story-setup` `/准备写书` | 环境部署 · 适配 Claude/Antigravity/OpenCode/Codex/ZCode/OpenClaw/Reasonix 与通用环境（保留已有配置） |
+| `story-setup` | `/story-setup` `$story-setup` `/准备写书` | 环境部署 · 适配 Claude/Antigravity/OpenCode/Codex/ZCode/OpenClaw/Reasonix/omp 与通用环境（保留已有配置） |
 | `story` | `/story` `$story` `/story dashboard` | 工具箱入口 · 按一句话需求转交对应 skill、记录写作习惯、打开本地工作台 |
 | `story-long-write` | `/story-long-write` `/写长篇` | 长篇写作 · 22 份题材包按阶段分读、大纲细纲、对标自动召回、正文写作与作者习惯管理 |
 | `story-short-write` | `/story-short-write` `/写短篇` | 短篇写作 · 14 份题材包按阶段分读、情绪反转构思、对标自动召回、精修出稿与作者习惯管理 |

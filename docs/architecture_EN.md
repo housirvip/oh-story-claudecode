@@ -22,7 +22,7 @@ Agents read relevant character, dialogue and twist references as needed. Unread 
 
 ## Automation Hooks
 
-`/story-setup` deploys a unified Node.js 18+ hook runtime for Claude Code (`run-story-hook.sh` + `story_hook_cli.js` + `story_hook_core.js`, shared across Codex, OpenCode, ZCode, and Antigravity), covering 8 events:
+`/story-setup` deploys a unified Node.js 18+ hook runtime for Claude Code (`run-story-hook.sh` + `story_hook_cli.js` + `story_hook_core.js`, shared across Codex, OpenCode, ZCode, Antigravity, and omp), covering 8 events:
 
 | Event | Trigger | Function |
 |:------|:--------|:---------|

@@ -32,6 +32,7 @@ body:
         - ZCode
         - OpenClaw
         - Reasonix
+        - omp (oh-my-pi)
         - Google Antigravity
         - 通用 Agent / Web AI
         - 其他

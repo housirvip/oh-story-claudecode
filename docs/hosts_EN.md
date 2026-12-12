@@ -2,9 +2,9 @@
 
 [中文](hosts.md)
 
-Oh Story provides deployment adapters for seven coding agents, plus a generic file-based mode for Web AI and other agents. This page covers deployment conditions, known limits, and install troubleshooting; day-to-day use only needs the [Installation](../README_EN.md#installation) section.
+Oh Story provides deployment adapters for eight coding agents, plus a generic file-based mode for Web AI and other agents. This page covers deployment conditions, known limits, and install troubleshooting; day-to-day use only needs the [Installation](../README_EN.md#installation) section.
 
-**Runtime prerequisite:** All core scripts (writing, deconstruction, import, review, and publish prep) and the shared hook engine across Claude Code, Codex, OpenCode, Antigravity, and ZCode run on zero-dependency **Node.js 18+** (`node` on `PATH`). Python 3 is optional and only needed if you want long-form deconstruction to render a PNG character-relationship chart (`render_relation_chart.py`).
+**Runtime prerequisite:** All core scripts (writing, deconstruction, import, review, and publish prep) and the shared hook engine across Claude Code, Codex, OpenCode, Antigravity, and ZCode run on zero-dependency **Node.js 18+** (`node` on `PATH`); on omp the hook runs inside the omp process and needs no separate `node`. Python 3 is optional and only needed if you want long-form deconstruction to render a PNG character-relationship chart (`render_relation_chart.py`).
 
 ## Install troubleshooting: Windows errors, environment check, marketplace path
 On Windows you may occasionally see an `ENOENT ... mkdir` error while the run still ends with `Done!`. That means a skill was only partially installed. If a whole subdirectory of story-setup's reference bundle is missing, `/story-setup` reports an incomplete reference bundle; other forms of partial install may go unreported. Either way, re-run the same install command to fix it.
@@ -57,6 +57,14 @@ Current support is skills-only. OpenClaw can discover all 14 skills from workspa
 ## Reasonix
 
 Current support is Skills + a native plugin manifest (Reasonix 2.57+, Manifest v2, `apiVersion: "reasonix.io/plugin/v2"`). Reasonix natively scans project skill roots (`.agents/skills` etc., a symlink to `skills/`) and discovers all 14 skills (`reasonix doctor capabilities` verifies discovery); you can also run `reasonix plugin install <repo> --yes` via the root `reasonix-plugin.json`. When `story-setup` targets `target_cli=reasonix`, it copies the skills into project `skills/` and writes a Reasonix `AGENTS.md` (skipping the `.agents/skills` symlink when coexisting with an Antigravity-managed real directory); hooks and custom agents are deferred, so skills needing specialist agents fall back to solo/direct. If Windows symlinks are disabled, use the native plugin instead.
+
+## omp
+
+omp (oh-my-pi) ships a Claude Code compatibility layer, so it already discovers the 14 skills from a project's `.claude/skills/` and from `~/.agents/skills/`; the writing guards still need a deployment step: inside omp, say "set up my writing environment" or run `/skill:story-setup` (`target_cli=omp`). That writes `.omp/skills/`, `.omp/commands/` (the 14 `/story-*` commands), `.omp/hooks/pre/story_omp_hook.js` and `.omp/hooks/story_hook_core.js`, and writes a managed project-instruction block: into `.omp/AGENTS.md` when the project has one, otherwise into `AGENTS.md` when there is no Claude instruction file. Start a new omp session afterwards; `/extensions` lists `story_omp_hook`. omp also reads a project's `.claude/skills/`: when oh-story skill copies already exist there, the deployment refreshes them too; if the two copies differ, the same skill shows up twice in omp.
+
+omp sends exactly one project instruction file, with precedence `.omp/AGENTS.md` > `.claude/CLAUDE.md` > root `CLAUDE.md` = root `AGENTS.md` (the tie goes to `CLAUDE.md`). So when the project root has both `CLAUDE.md` and `AGENTS.md` (a project deployed for Claude Code), omp reads `CLAUDE.md` and the deployment leaves `AGENTS.md` alone; the omp-specific conventions (how to invoke a skill, no specialist agents) are carried into every conversation by the writing guard.
+
+omp hooks are in-process extensions: the pre-write guard, post-write check, commit advisory, and session/compaction notes all run inside the omp process and do not need `node` on `PATH` (the other writing scripts still need Node.js 18+). Current limits: no 7 specialist agents and no rules are deployed, so reviews, outlining and drafting are done by the current conversation alone; a `.gitignore` rule that matches the command files themselves (such as `*.md`) makes the `/story-*` commands disappear (only `/skill:` remains). After upgrading, re-run setup from the updated installation — the stale copy in the project's `.omp/skills/` shadows the new package. The event surface was checked against omp 19.5 and exercised on 19.5.1; earlier versions are unverified.
 
 ## Generic Web AI / agent
 

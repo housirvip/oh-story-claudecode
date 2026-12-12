@@ -40,7 +40,7 @@ Oh Story covers the full web-fiction workflow for both serials and short stories
 
 - **Files as memory** — settings, outlines, chapters, and continuity tracking live in separate directories, with `追踪/_tracking-state.json` as the single source of truth that generates the continuity card, foreshadowing ledger, character snapshots, and author-truth / reader-known timelines; after context compaction or a new session, writing picks right back up from disk.
 - **7 specialist roles and read/write gates** — dedicated subagents handle outlining, drafting, continuity checks, character design, research, manuscript search, and chapter extraction; **36 five-part genre packs** (22 long-form + 14 short-form) load by writing stage, and benchmark deconstruction outputs auto-recall into outlining and drafting; long-form gates hard-block drafting when a chapter outline (single-chapter or range) or tracking state is missing/corrupt while flagging uncommitted prior chapters as soft pre-write advisories, and post-write checks catch cut-off endings, leaked outline jargon, and stock AI phrasing (see [Architecture & project layout](docs/architecture_EN.md) and [Knowledge base](docs/knowledge-base_EN.md)).
-- **Zero-dependency Node.js 18+ runtime across 7 coding agents** — Claude Code · Codex CLI · Google Antigravity · OpenCode · ZCode · OpenClaw · Reasonix; core checks and five-agent hooks run on zero-dependency Node.js 18+ (Python 3 is optional, needed only for long-form character relation PNG charts); `/story-setup` deploys native subagents and hooks where supported, while any file-capable Web AI or agent environment can run the skills directly.
+- **Zero-dependency Node.js 18+ runtime across 8 coding agents** — Claude Code · Codex CLI · Google Antigravity · OpenCode · ZCode · OpenClaw · Reasonix · omp; core checks and the six-agent hook engine share one zero-dependency JS core (Node.js 18+; on omp it runs inside omp; Python 3 is optional, needed only for long-form character relation PNG charts); `/story-setup` deploys native subagents and hooks where supported, while any file-capable Web AI or agent environment can run the skills directly.
 - **Built for major Chinese fiction platforms** — Qidian (起点中文网), Fanqie (番茄小说), Jinjiang (晋江文学城), Qimao (七猫小说), and Ciweimao (刺猬猫) for serials; Zhihu Yanyan (知乎盐言故事), Fanqie Short-form, Qimao Short-form, Heiyan, and Dianzhong for short stories.
 
 > **Trope = reliable emotional payoff**
@@ -61,7 +61,7 @@ You can also ask your coding agent directly (works in any tool that imports GitH
 Install this skill https://github.com/zenstory-ai/oh-story-claudecode
 ```
 
-Once installed, run `/story-setup` in your writing project root (`$story-setup` in Codex) to deploy the hooks, subagents, and references supported by your tool, **then start a fresh session**. You can also find the skills on [ClawHub](https://clawhub.ai/); published packages are listed in the [ClawHub inventory](.clawhub/publish.json).
+Once installed, run `/story-setup` in your writing project root (`$story-setup` in Codex, `/skill:story-setup` in omp) to deploy the hooks, subagents, and references supported by your tool, **then start a fresh session**. You can also find the skills on [ClawHub](https://clawhub.ai/); published packages are listed in the [ClawHub inventory](.clawhub/publish.json).
 
 > Per-agent deployment details, known limits, and install troubleshooting (Windows `ENOENT`, Antigravity `agy -p`, leftover directories) are in **[Agent deployment and troubleshooting](docs/hosts_EN.md)**. Release history is in [CHANGELOG.md](CHANGELOG.md) and [Releases](https://github.com/zenstory-ai/oh-story-claudecode/releases); existing projects can follow the [upgrade guide](skills/story-setup/UPGRADING.md) (Chinese).
 
@@ -262,7 +262,7 @@ flowchart LR
 
 | Skill | Trigger | Description |
 |:------|:--------|:------------|
-| `story-setup` | `/story-setup` `$story-setup` | Environment setup — configures Claude/Antigravity/OpenCode/Codex/ZCode/OpenClaw/Reasonix or generic projects (merges safely with existing config) |
+| `story-setup` | `/story-setup` `$story-setup` | Environment setup — configures Claude/Antigravity/OpenCode/Codex/ZCode/OpenClaw/Reasonix/omp or generic projects (merges safely with existing config) |
 | `story` | `/story` `$story` `/story dashboard` | Toolbox router — dispatches plain-language requests, manages writing preferences, and opens the local workbench |
 | `story-long-write` | `/story-long-write` | Long-form writing — 22 stage-sliced genre packs, outlining, benchmark auto-recall, chapter drafting, and author-preference management |
 | `story-short-write` | `/story-short-write` | Short-form writing — 14 stage-sliced genre packs, emotional arcs & twists, benchmark auto-recall, polished drafting, and author-preference management |

@@ -4,7 +4,7 @@
 
 ## 这个仓库是什么
 
-一个网文写作 skill 套件：14 个 skill（`skills/<name>/SKILL.md` + `references/` + 运行时工具），加上面向 Claude Code、Codex、OpenCode、OpenClaw、Antigravity、ZCode、Reasonix 七个编程 Agent（宿主）的适配层。产品是 **Markdown 写作方法与工作流契约 + 确定性运行时工具**（精确字数统计、原子状态追踪、AI 句式/退化/标点检测、多宿主 Hook 与本地工作台）的混合套件：
+一个网文写作 skill 套件：14 个 skill（`skills/<name>/SKILL.md` + `references/` + 运行时工具），加上面向 Claude Code、Codex、OpenCode、OpenClaw、Antigravity、ZCode、Reasonix、omp 八个编程 Agent（宿主）的适配层。产品是 **Markdown 写作方法与工作流契约 + 确定性运行时工具**（精确字数统计、原子状态追踪、AI 句式/退化/标点检测、多宿主 Hook 与本地工作台）的混合套件：
 
 - **留在 Markdown**：写作技法、结构设计、节奏与审美判断、面向作者的交互流程。
 - **留在代码**：文件 I/O、精确计字、原子状态完整性、机械检测与多宿主 Hook 调度。

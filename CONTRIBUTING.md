@@ -86,8 +86,8 @@ PR 自动运行 `.github/workflows/cross-platform.yml`，拆为两个 job：`rep
 - `python3 scripts/test-scan-aggregate.py` — 扫榜聚合脚本的解析、去重、分布与抽样行为回归
 - `scripts/check-story-setup-deployment.sh` — story-setup 部署完整性
 - `python3 scripts/check-plugin-packaging.py` + `python3 scripts/test-plugin-packaging.py` — Claude/ZCode/Reasonix catalog 与 manifest 打包检查及黑盒变异回归
-- 七个宿主适配检查：`check-claude-adapter.sh`、`check-codex-adapter.sh`、`check-antigravity-adapter.sh`、`check-opencode-adapter.sh`、`check-openclaw-skills.sh`、`check-zcode-adapter.sh`、`check-reasonix-adapter.sh`
-- Hook 行为回归（Claude / Codex / OpenCode / Antigravity / ZCode 五端统一基于 Node.js 18+ 共享核 `story_hook_core.js`）：`node --test scripts/test-story-hook-core.mjs scripts/test-claude-hooks.mjs scripts/test-codex-hooks.mjs scripts/test-antigravity-hooks.mjs scripts/test-zcode-hooks.mjs`、`node --experimental-strip-types --test scripts/test-opencode-plugin.mjs`
+- 八个宿主适配检查：`check-claude-adapter.sh`、`check-codex-adapter.sh`、`check-antigravity-adapter.sh`、`check-opencode-adapter.sh`、`check-openclaw-skills.sh`、`check-zcode-adapter.sh`、`check-reasonix-adapter.sh`、`check-omp-adapter.sh`
+- Hook 行为回归（Claude / Codex / OpenCode / Antigravity / ZCode / omp 六端统一基于共享核 `story_hook_core.js`）：`node --test scripts/test-story-hook-core.mjs scripts/test-claude-hooks.mjs scripts/test-codex-hooks.mjs scripts/test-antigravity-hooks.mjs scripts/test-zcode-hooks.mjs scripts/test-omp-hooks.mjs`、`node --experimental-strip-types --test scripts/test-opencode-plugin.mjs`
 - 核心运行时回归：`test-storyctl.py`、`test-writer-pipeline.py`、`test-chapter-completion-lifecycle.py`、`test-tracking-commit.py`、`test-author-memory-commit.py`、`test-long-analyze-runtime.py`、`test-publish-format.py`、`test-style-precedence.py`
 - 采集脚本 `node --check` 语法校验
 
@@ -130,7 +130,8 @@ bash scripts/check-opencode-adapter.sh
 bash scripts/check-openclaw-skills.sh
 bash scripts/check-zcode-adapter.sh
 bash scripts/check-reasonix-adapter.sh
-node --test scripts/test-story-hook-core.mjs scripts/test-claude-hooks.mjs scripts/test-codex-hooks.mjs scripts/test-antigravity-hooks.mjs scripts/test-zcode-hooks.mjs
+bash scripts/check-omp-adapter.sh
+node --test scripts/test-story-hook-core.mjs scripts/test-claude-hooks.mjs scripts/test-codex-hooks.mjs scripts/test-antigravity-hooks.mjs scripts/test-zcode-hooks.mjs scripts/test-omp-hooks.mjs
 node --experimental-strip-types --test scripts/test-opencode-plugin.mjs
 
 # 可选真实 CLI smoke（需分别安装对应 CLI）
@@ -139,6 +140,7 @@ bash scripts/test-codex-cli-e2e.sh
 bash scripts/test-opencode-cli-e2e.sh
 OPENCLAW_REAL_CHECK=1 bash scripts/check-openclaw-skills.sh
 REASONIX_REAL_CHECK=1 bash scripts/check-reasonix-adapter.sh
+OMP_REAL_CHECK=1 bash scripts/check-omp-adapter.sh
 ```
 
 ## 工作流编号规范
@@ -218,7 +220,7 @@ bash scripts/check-zcode-adapter.sh
 
 ## OpenCode 模板同步
 
-本项目同时支持 Claude Code、Google Antigravity、OpenCode、Codex、ZCode、OpenClaw 和 Reasonix（Phase 1）。OpenCode 只适配 2.x（npm 包 `@opencode/cli`；停在 1.x 的 `opencode-ai` 不再支持，story-setup 部署前按版本拦截）。OpenCode 的 agents（`.opencode/agents/*.md`）与 slash commands（`.opencode/commands/*.md`）由 `skills/story-setup/scripts/generate-opencode-assets.mjs` 在部署时从 Claude Code 模板动态生成；项目指令模板 `skills/story-setup/references/opencode/AGENTS.md.tmpl` 也由同一脚本同步。
+本项目同时支持 Claude Code、Google Antigravity、OpenCode、Codex、ZCode、OpenClaw、Reasonix 和 omp（Phase 1）。OpenCode 只适配 2.x（npm 包 `@opencode/cli`；停在 1.x 的 `opencode-ai` 不再支持，story-setup 部署前按版本拦截）。OpenCode 的 agents（`.opencode/agents/*.md`）与 slash commands（`.opencode/commands/*.md`）由 `skills/story-setup/scripts/generate-opencode-assets.mjs` 在部署时从 Claude Code 模板动态生成；项目指令模板 `skills/story-setup/references/opencode/AGENTS.md.tmpl` 也由同一脚本同步。
 
 ### 何时需要同步
 
@@ -274,7 +276,7 @@ PR 中如果修改了 Claude Code 模板文件，CI 会自动检测 `opencode/AG
 - **agent 文件** 仅部署到 `.opencode/agents/`（不复制冗余副本）
 - **subagent 检测**：所有 spawn agent 的 skill（story、story-review、story-long-write、story-deslop、story-import、story-long-analyze、story-short-write）只检查当前运行时的 canonical 目录：Claude `.claude/agents/`、OpenCode `.opencode/agents/`、Codex `.codex/agents/`、Antigravity `.agents/agents/`；不得因其他端文件存在而误判。ZCode 从已启用插件的运行时注册检查同名角色，不要求 `.zcode/agents/`；仅角色或工具不可用才降级。OpenClaw Phase 1 不部署项目 agents，走 solo/direct fallback。
 
-**插件在后台服务里运行**：2.x 由一个后台服务进程服务多个项目，插件里的 `process.cwd()` 不是用户项目；项目根与相对路径起点一律取 `ctx.location.directory`（其 git toplevel）。通过共享 `story_hook_core.js` 完成五端一致的 `agents_version` 过期提醒与书目发现（自动跳过 `拆文库/` 与 `对标/`）：会话首轮请求前用 `ctx.session.hook("context")` 往主会话 `system` 注入部署状态、当前书目上下文位置、`continuityFindings`（连续性缺口提醒，子代理跳过）及写前暂存的非阻断软提醒（`pendingPreWriteWarnings`，如上一章未提交、上章毒句式或手改状态修订）；压缩前注入用 `ctx.session.hook("compaction")` 往摘要请求的 `system` 追加写作上下文位置。
+**插件在后台服务里运行**：2.x 由一个后台服务进程服务多个项目，插件里的 `process.cwd()` 不是用户项目；项目根与相对路径起点一律取 `ctx.location.directory`（其 git toplevel）。通过共享 `story_hook_core.js` 完成六端一致的 `agents_version` 过期提醒与书目发现（自动跳过 `拆文库/` 与 `对标/`）：会话首轮请求前用 `ctx.session.hook("context")` 往主会话 `system` 注入部署状态、当前书目上下文位置、`continuityFindings`（连续性缺口提醒，子代理跳过）及写前暂存的非阻断软提醒（`pendingPreWriteWarnings`，如上一章未提交、上章毒句式或手改状态修订）；压缩前注入用 `ctx.session.hook("compaction")` 往摘要请求的 `system` 追加写作上下文位置。
 
 **其它 hook 差异**：`execute.after` 覆盖 `write`、`edit`、`patch` 与 `shell` 重定向写正文的落盘兜底检测，并在 `shell` 执行 `git commit` 时补齐暂存区 Markdown 角色属性硬编码提醒（与 git 原生 `pre-commit` hook 自动去重）；`session-end` 因 OpenCode 无等价事件暂不支持。
 
@@ -350,7 +352,7 @@ node --test scripts/test-zcode-hooks.mjs
 node --test scripts/test-story-hook-core.mjs
 ```
 
-更新正文轻量确定性网时，只需修改单真源 `skills/story-setup/references/templates/hooks/story_hook_core.js`（Claude、OpenCode、Codex、Antigravity、ZCode 五端在部署与直跑时共用该真源），并确保各端 hook 测试通过。
+更新正文轻量确定性网时，只需修改单真源 `skills/story-setup/references/templates/hooks/story_hook_core.js`（Claude、OpenCode、Codex、Antigravity、ZCode、omp 六端在部署与直跑时共用该真源），并确保各端 hook 测试通过。
 
 ## Reasonix 适配维护
 
@@ -366,6 +368,28 @@ Reasonix（DeepSeek-Reasonix CLI）当前支持 skills + 原生 plugin manifest�
 ```bash
 bash scripts/check-reasonix-adapter.sh
 REASONIX_REAL_CHECK=1 bash scripts/check-reasonix-adapter.sh  # 本机安装 reasonix 时可选
+```
+
+## omp 适配维护
+
+omp（oh-my-pi，pi-coding-agent 的分支）采用「Claude 兼容 skill 发现 + `story-setup` 项目部署」双入口，没有 omp 插件清单：
+
+- omp 自带 Claude Code 提供方，读项目 `.claude/skills/*/SKILL.md` 与全局 `~/.agents/skills/` 发现 14 个 skill；`story-setup` 的 `target_cli=omp` 另把 14 个 skill 整份复制到 `.omp/skills/`（omp 原生位置，优先级最高；项目 `.claude/skills/` 里已有这 14 个 oh-story 目录时一并刷新，两份内容不同时同一个 skill 会列成 `story` 和 `claude/story` 两条）、14 条命令放到 `.omp/commands/`、Hook 放到 `.omp/hooks/pre/`。指令块 `oh-story:omp` 写进 omp 实际会读的那份说明文件。omp 每个目录深度只发一份说明文件，截获真实请求量出的优先级是 `.omp/AGENTS.md` > `.claude/CLAUDE.md` > 根 `CLAUDE.md` = 根 `AGENTS.md`（并列时发 `CLAUDE.md`），只有 `.claude/`、`.omp/` 目录时不影响。所以项目里已有 `.omp/AGENTS.md` 就合并进它（不新建，新建会遮住项目根的说明）；只有 Claude 的说明文件时跳过，靠 Hook 带宿主须知；都没有才合并进根 `AGENTS.md`。
+- Hook 入口 `skills/story-setup/references/omp/hooks/pre/story_omp_hook.js` 必须是 **ESM 默认导出工厂**：omp 的扩展加载器把入口固定按 ESM 求值，CommonJS `module.exports = fn` 会报 `Extension does not export a valid factory function`，工厂根本不执行。共享核 `templates/hooks/story_hook_core.js` 部署到 `.omp/hooks/` 这一层（放进 `pre/` 或 `post/` 会被当成第二个扩展加载），适配器用 `createRequire(import.meta.url)` 加载它。Hook 在 omp 进程内运行，不需要 PATH 中的 `node`。
+- 只用稳定事件面：`tool_call`（返回 `{ block, reason }` 阻断、`{ additionalContext }` 提醒）、`tool_result`（写后兜底，`isError` 时不查）、`context`（主会话每次请求尾部带一条不落盘的自定义消息，每次现算不缓存；开头固定一条 omp 宿主须知：读 `skill://`、没有分工助手、`/story-*` 命令，因为 omp 每次只读一份说明文件，`AGENTS.md` 里的 omp 块可能读不到；压缩后的第一次请求换成恢复提醒）、`session.compacting`（返回的 `context` 行进压缩摘要）、`session_compact` / `auto_compaction_end`、`session_shutdown`。子代理会话靠 `ctx.agent.kind === "sub"` 识别：不注入会话上下文，写前/写后守卫照常生效。
+- omp 的 `edit` 一次补丁可以改多个文件，目标由 `@@:open <path>` 行声明；事件 `input` 只有 hashline 模式才带派生的 `path` / `paths`。所以适配器自己解析 `@@:open` 行（以 `\` 开头的转义行不算），并兼容 `path` / `paths`。omp 改 edit 补丁格式时要同步这段解析。
+- **适配器绝不向外抛**：omp 的 `tool_call` 处理器抛错或超时会按 fail-CLOSED 拦下工具调用。所有处理器包一层 try/catch，异常放行并 `pi.logger.warn`。
+- omp 用带 gitignore 的 glob 读 `.omp/commands/`：规则直接匹配到命令文件时（实测 `*.md`、`.omp/commands/*.md`、写出具体文件名、`**/.omp/commands/**`）命令静默消失；只忽略目录本身时（`.omp/`、`.omp/commands/`、`.omp/*`）omp 19.5.1 仍会加载，但那是它对 gitignore 支持不完整，不能依赖。skill、hook 与 `.omp/AGENTS.md` 不受 gitignore 影响。部署算法用 `git check-ignore` 检查并写进报告，不改作者的 `.gitignore`。
+- Phase 1 不部署 omp 规则与 7 个专业助手：omp 的任务助手定义契约、`skills` 白名单和 `task` 的 `agent` 派发与 Claude 模板差异大，涉及助手的 skill 走 solo/direct。新增助手适配时另开决策笔记。
+- 事件面按 omp 19.5 的官方文档与源码（`docs/hooks.md`、`docs/extensions.md`、`src/extensibility/shared-events.ts`）核对，并在 omp 19.5.1 上用 `omp render-system` 实测加载；真实会话里 `context` 消息确实到达模型，是用本地假服务端截获 `-p` 与 `--mode rpc` 两种会话的请求体确认的。判断 omp 发的是哪份说明文件不能看 `omp render-system`：它显示 `AGENTS.md`，真实请求发的却是 `CLAUDE.md`，要用本地假服务端截获请求体来看。改 omp 适配后重跑 `OMP_REAL_CHECK=1`。
+
+### omp 检查步骤
+
+```bash
+bash scripts/check-omp-adapter.sh
+OMP_REAL_CHECK=1 bash scripts/check-omp-adapter.sh  # 本机安装 omp 时可选：真实加载 Hook 并验证 14 个项目 Skill 发现
+node --test scripts/test-omp-hooks.mjs
+node --test scripts/test-story-hook-core.mjs
 ```
 
 ## Codex 适配维护

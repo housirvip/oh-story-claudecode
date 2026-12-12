@@ -2,10 +2,10 @@
 
 [English](hosts_EN.md)
 
-Oh Story 为 7 款编程 Agent 提供部署适配，另支持 Web AI / 通用文件模式。本页说明各工具的部署条件、已知限制与安装排查；
+Oh Story 为 8 款编程 Agent 提供部署适配，另支持 Web AI / 通用文件模式。本页说明各工具的部署条件、已知限制与安装排查；
 日常使用只需看 README 的[安装](../README.md#安装)一节。
 
-**运行时前置：** 写作、拆文、导入、审稿、发布准备等核心脚本，以及 Claude Code / Codex / OpenCode / Antigravity / ZCode 五端共享 Hook 均基于零依赖 **Node.js 18+**（需在 `PATH` 中可用 `node`）。Python 3 为可选依赖，仅长篇拆文需要渲染人物关系 PNG 图（`render_relation_chart.py`）时才会用到。
+**运行时前置：** 写作、拆文、导入、审稿、发布准备等核心脚本，以及 Claude Code / Codex / OpenCode / Antigravity / ZCode 五端共享 Hook 均基于零依赖 **Node.js 18+**（需在 `PATH` 中可用 `node`）；omp 端的 Hook 在 omp 进程内运行，不另需 `node`。Python 3 为可选依赖，仅长篇拆文需要渲染人物关系 PNG 图（`render_relation_chart.py`）时才会用到。
 
 ## 安装排查：Windows 报错、环境检查、marketplace 路径
 
@@ -59,6 +59,14 @@ Agent 生成与 Hook 均依赖 PATH 中的 Node.js 18+（Antigravity 2.0 外部 
 ## Reasonix
 
 当前支持 skills + 原生 plugin manifest（Reasonix 2.57+，Manifest v2，`apiVersion: "reasonix.io/plugin/v2"`）：Reasonix 原生扫描项目 skill root（`.agents/skills` 等，指向 `skills/` 的 symlink）发现 14 个 skill，用 `reasonix doctor capabilities` 校验；也可用根 `reasonix-plugin.json` 走 `reasonix plugin install <repo> --yes`。`story-setup` 选择 `target_cli=reasonix` 时会把 skills 复制到项目 `skills/` 并写入 Reasonix 版 `AGENTS.md`（与 Antigravity 共存且 `.agents/skills` 已是真实目录时跳过创建 symlink）；hooks/custom agents 暂不部署，涉及专业 Agent 的 skill 走 solo/direct fallback。Windows 未启用 symlink 时改走原生 plugin。
+
+## omp
+
+omp（oh-my-pi）自带 Claude Code 兼容层，能直接发现项目 `.claude/skills/` 和全局 `~/.agents/skills/` 里的 14 个 skill，skill 不用另装；写作守卫要另外部署：在 omp 里说「准备写书」或运行 `/skill:story-setup`（`target_cli=omp`），会写入 `.omp/skills/`、`.omp/commands/`（`/story-*` 等 14 条命令）、`.omp/hooks/pre/story_omp_hook.js` 与 `.omp/hooks/story_hook_core.js`，并按管理块写一份项目说明：项目里有 `.omp/AGENTS.md` 就写它，没有 Claude 说明文件时写 `AGENTS.md`。部署后新开一个 omp 会话，`/extensions` 里能看到 `story_omp_hook`。omp 也会读项目 `.claude/skills/`：那里已有 oh-story 的 skill 副本时，部署会一并刷新，两份内容不同的话同一个 skill 会在 omp 里列两次。
+
+omp 每次只带一份项目说明，优先级是 `.omp/AGENTS.md` > `.claude/CLAUDE.md` > 根 `CLAUDE.md` = 根 `AGENTS.md`（并列时是 `CLAUDE.md`）。所以项目根同时有 `CLAUDE.md` 和 `AGENTS.md` 时（给 Claude Code 部署过的项目），omp 读的是 `CLAUDE.md`，部署不写 `AGENTS.md`；omp 专属的几条约定（怎么调用 Skill、没有分工助手）由写作守卫在每次对话里带上。
+
+omp 的 hook 是进程内扩展，写前守卫、写后检查、commit 提醒、会话与压缩提醒都在 omp 进程里运行，不依赖 PATH 中的 `node`（写作流程的其他脚本仍需要 Node.js 18+）。当前限制：不部署 7 个专业助手与规则，审稿、排纲、写正文由当前对话单独完成；`.omp/commands/` 不要被 `.gitignore` 的规则直接匹配到（如 `*.md`），否则 `/story-*` 命令不出现（只剩 `/skill:` 写法）。升级后重跑要从更新后的安装副本执行，项目 `.omp/skills/` 里的旧副本会遮蔽新包。事件面按 omp 19.5 核对并实测，更早版本未验证。
 
 ## Web AI / 通用 Agent
 
