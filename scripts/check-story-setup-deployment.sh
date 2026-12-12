@@ -245,7 +245,7 @@ assert_grep 'references/omp/commands/' "$DEPLOY_OMP" "deployment manifest missin
 assert_grep '\.omp/hooks/pre/story_omp_hook\.js' "$DEPLOY_OMP" "deployment manifest missing the omp hook target"
 assert_grep 'target_cli = omp' "$SKILL_FILE" "story-setup must detect omp projects"
 assert_grep '\.omp/skills/story-setup/references/agent-references' "$DEPLOY_OMP" "story-setup missing omp reference path"
-assert_grep '不创建.*\.omp/agents|不部署.*\.omp/agents' "$DEPLOY_OMP" "story-setup must document omp agent boundary"
+assert_grep '部署 7 个项目助手，不部署规则.*不创建 `\.omp/rules/`' "$DEPLOY_OMP" "story-setup must document omp agent boundary"
 assert_grep 'generate-codex-agents\.mjs' "$DEPLOY_CODEX" "Codex deploy doc must invoke deploy-time generate-codex-agents.mjs"
 assert_grep 'generate-opencode-assets\.mjs' "$DEPLOY_OPENCODE" "OpenCode deploy doc must invoke deploy-time generate-opencode-assets.mjs"
 assert_grep 'references/openclaw/AGENTS\.md\.tmpl' "$DEPLOY_OPENCLAW" "deployment manifest missing OpenClaw AGENTS template"

@@ -129,8 +129,16 @@ function contextMessage(body) {
 // omp 每个目录深度只发一份说明文件：项目根有 CLAUDE.md 时，omp 发给模型的是 CLAUDE.md，
 // AGENTS.md 里的 omp 块读不到。omp 与 Claude Code 不一样的几条因此在这里每次请求带一份。
 const HOST_NOTE =
-  "[story omp] 当前宿主是 omp，不是 Claude Code：要用某个 Skill，直接读 `skill://名字`；部署后 `/story-*` 命令可用。" +
-  "omp 下没有分工助手，需要 story-architect、narrative-writer、consistency-checker 等角色的步骤由当前对话直接完成，并用一句白话告诉作者。"
+  "[story omp] 当前宿主是 omp，不是 Claude Code：要用某个 Skill，直接读 `skill://名字`；部署后 `/story-*` 命令可用。"
+const AGENTS_NOTE =
+  "分工助手在 `.omp/agents/`：需要 story-architect、narrative-writer、consistency-checker 等角色的步骤，用 `task` 工具按名派发（`tasks[]` 项的 `agent` 字段，另带必填的 `context`）；只有角色缺失或派出失败时才由当前对话直接完成，并用一句白话告诉作者。"
+const NO_AGENTS_NOTE =
+  "omp 下没有部署分工助手，需要 story-architect、narrative-writer、consistency-checker 等角色的步骤由当前对话直接完成，并用一句白话告诉作者。"
+
+// 旧版部署没有 `.omp/agents/`；按文件现状写，不让主会话去派不存在的角色。
+function hostNote(root) {
+  return HOST_NOTE + (fs.existsSync(path.join(root, ".omp", "agents", "narrative-writer.md")) ? AGENTS_NOTE : NO_AGENTS_NOTE)
+}
 
 // 写作信息：部署自检、当前书目、连续性缺口与拆文缺口。
 function sessionNote(root) {
@@ -145,7 +153,7 @@ function sessionNote(root) {
   // 缺口检测末尾也会带连续性缺口，和上面那批逐行去重。
   const gaps = core.detectStoryGaps(root)
   const lines = gaps ? [...messages.filter((line) => !gaps.split("\n").includes(line)), gaps] : messages
-  return [HOST_NOTE, ...lines].join("\n")
+  return [hostNote(root), ...lines].join("\n")
 }
 
 function postCompactNote(root) {
@@ -236,7 +244,7 @@ export default function storyOmpHook(pi) {
       if (isSubagent(ctx) || !Array.isArray(event.messages)) return undefined
       const root = projectRoot(ctx)
       // 每次请求现算，不缓存：真实项目上只要几毫秒，换来回合中途新建的书目和缺口下一回合就能带到。
-      const body = postCompactDue ? `${HOST_NOTE}\n${postCompactNote(root)}` : sessionNote(root)
+      const body = postCompactDue ? `${hostNote(root)}\n${postCompactNote(root)}` : sessionNote(root)
       postCompactDue = false
       return { messages: [...event.messages, contextMessage(body)] }
     }),

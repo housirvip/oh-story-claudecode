@@ -21,7 +21,7 @@
 | `check-openclaw-skills.sh` | OpenClaw AgentSkills/frontmatter 兼容性 | CI（静态）；`OPENCLAW_REAL_CHECK=1`（真实 CLI） |
 | `check-zcode-adapter.sh` | ZCode plugin/marketplace、Skills/Commands/Agents/Hooks、角色生成一致性与部署锚点 | CI（Linux） |
 | `check-reasonix-adapter.sh` | Reasonix plugin manifest（schema、14 Skills、版本与 skills/story/VERSION 同步） | CI（静态）；`REASONIX_REAL_CHECK=1`（真实 CLI） |
-| `check-omp-adapter.sh` | omp 适配层：ESM Hook 语法、14 Commands 与 AGENTS 模板、story-setup 部署锚点、指令合并（`--host omp`）与 hook 行为回归 | CI（静态）；`OMP_REAL_CHECK=1` 用本机 omp 在临时项目里真实加载 Hook 并验证 14 个项目 Skill 发现 |
+| `check-omp-adapter.sh` | omp 适配层：ESM Hook 语法、14 Commands 与 AGENTS 模板、story-setup 部署锚点、指令合并（`--host omp`）、7 个分工助手的生成同步与 hook 行为回归 | CI（静态）；`OMP_REAL_CHECK=1` 用本机 omp 在临时项目里真实加载 Hook，验证 14 个项目 Skill 与 7 个分工助手的发现 |
 
 ## 测试回归（test-*）
 
@@ -57,8 +57,9 @@
 | `test-codex-hooks.mjs` | Codex Node hook（`story_codex_hook.js` + `run-story-hook.{sh,cmd}`）原生 `node:test` 回归：合成 stdin/stdout JSON 契约、大纲守卫、写后兜底与 `windowsHide: true` 断言 | CI（三平台，`node --test`） |
 | `test-codex-hook-merge.py` | Codex `hooks.json` 合并器的管理组替换、用户配置保留与幂等回归 | 被 `check-codex-adapter.sh` 调用 |
 | `test-zcode-hooks.mjs` | ZCode 严格 JSON Hook、正文守卫、版本提醒与连续性原生 `node:test` 回归 | CI（三平台，`node --test`） |
-| `test-omp-hooks.mjs` | omp 进程内 Hook 适配器（`story_omp_hook.js`）原生 `node:test` 回归：事件面、`write`/`edit`（`@@:open` 多文件补丁与 hashline `paths`）/`bash` 写前守卫与 commit 提醒、写后兜底、主会话上下文与压缩后恢复、压缩前摘要行、会话日志与 fail-open | CI（三平台，`node --test`）；被 `check-omp-adapter.sh` 调用 |
+| `test-omp-hooks.mjs` | omp 进程内 Hook 适配器（`story_omp_hook.js`）原生 `node:test` 回归：事件面、`write`/`edit`（`@@:open` 多文件补丁与 hashline `paths`）/`bash` 写前守卫与 commit 提醒、写后兜底、主会话上下文（宿主须知按分工助手部署现状切换）与压缩后恢复、助手会话里的守卫、压缩前摘要行、会话日志与 fail-open | CI（三平台，`node --test`）；被 `check-omp-adapter.sh` 调用 |
 | `test-zcode-agents.py` | ZCode 插件角色的工具白名单、禁止优先、模型继承、资料路径、无效输入零写入与生成漂移回归 | 被 `check-zcode-adapter.sh` 调用 |
+| `test-omp-agents.py` | omp 任务助手的工具白名单、阻塞、快模型角色、正文里的工具名与资料路径改写、无效输入零写入与生成漂移回归 | 被 `check-omp-adapter.sh` 调用 |
 | `test-antigravity-hooks.mjs` | Antigravity 注册命令的 shell/字面 argv 兼容性、Hook I/O、正文守卫、artifact 桥接与仅硬伤 findings 触发 Stop 单次续跑（纯风格不续跑） | CI（三平台，`node --test`） |
 | `test-antigravity-hook-merge.py` | `.agents/hooks.json` 顶层 `oh-story` 管理组替换、用户组保留与幂等回归 | 被 `check-antigravity-adapter.sh` 调用 |
 | `test-antigravity-skills-deploy.py` | Antigravity 14 个已知 Skill 原子物化、未知 Skill 保留、symlink fail-closed/显式迁移与防穿透写回归 | 被 `check-antigravity-adapter.sh` 调用 |
@@ -66,6 +67,7 @@
 | `test-claude-plugin-lifecycle.py` | 隔离 HOME 后用真实 Claude CLI 演练 13 个旧身份迁移为单 bundle、更新/卸载及无关插件保留 | `CLAUDE_REAL_CHECK=1`，由 `check-claude-adapter.sh` 调用 |
 | `test-codex-cli-e2e.sh` | 隔离 HOME 后用真实 Codex CLI 检查 repo 14 个 skill 的发现结果 | CLI compatibility CI；需已安装 `codex` |
 | `test-opencode-cli-e2e.sh` | 真实 OpenCode 2.x CLI e2e：repo 14 skills 发现 / 14 commands / 7 agents / 插件 active，并用 mock 模型验证写正文拦截、写后兜底与 compaction 注入 | CLI compatibility CI；需已安装 OpenCode 2.x |
+| `test-omp-cli-e2e.mjs` | 真实 omp CLI e2e：隔离 profile 加本地假模型，验证主会话派发项目任务助手、助手会话只有白名单工具、写作守卫在助手会话里生效与阻塞交回 | 手动（需已安装 omp） |
 | `_test_helpers.py` | Python 回归脚本共享子进程执行、文件读写与领域夹具构造工具 | 被 `scripts/test-*.py` 复用 |
 | `opencode-mock-llm.mjs` | OpenAI 兼容 mock 模型：按剧本文件发出工具调用并记录请求，供 OpenCode CLI 真实测试驱动运行时 | 被 `test-opencode-cli-e2e.sh`、`test-agent-permissions.py --opencode` 调用 |
 
@@ -74,6 +76,7 @@
 | 脚本 | 干什么 | 何时跑 |
 |---|---|---|
 | `generate-zcode-agents.py` | 从 Claude agent 模板生成 ZCode 插件 Markdown agents；继承模型、保留工具白名单，不移植 inline hooks；`--check` 只读验同步 | 改 agent 模板后；被 `check-zcode-adapter.sh` 调用 |
+| `generate-omp-agents.py` | 从 Claude agent 模板生成 omp 任务助手 Markdown；白名单工具、阻塞、不移植 inline hooks；`--check` 只读验同步 | 改 agent 模板后；被 `check-omp-adapter.sh` 调用 |
 | `skills/story-setup/scripts/generate-codex-agents.mjs` | 部署时从 Claude agent 真源生成 Codex `.codex/agents/*.toml` | story-setup 部署时 + 被 `check-codex-adapter.sh` 调验 |
 | `skills/story-setup/scripts/generate-opencode-assets.mjs` | 部署时从 Claude agent 真源生成 OpenCode `.opencode/{agents,commands}/*.md`，并同步/校验 `opencode/AGENTS.md.tmpl` | story-setup 部署时 + 改 `CLAUDE.md.tmpl` 后同步 + 被 `check-opencode-adapter.sh` 调验 |
 | `skills/story-setup/scripts/generate-antigravity-agents.mjs` | 从 Claude agent 真源生成 Antigravity `.agents/agents/agent-name/agent.md`，转换官方工具名、模型档、reference root 与调用术语 | story-setup 部署时 + 被 `check-antigravity-adapter.sh` 调验 |

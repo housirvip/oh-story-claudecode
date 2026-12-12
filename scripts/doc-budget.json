@@ -57,8 +57,8 @@
     },
     {
       "path": "skills/story-long-write/SKILL.md",
-      "budget": 4800,
-      "why": "长篇入口：时刻路由表、22 流派索引、平台表、授权边界、白话汇报与新增物三级（2026-11-22 流程化重构；2026-11-26 扩至 22 流派）。"
+      "budget": 4850,
+      "why": "长篇入口：时刻路由表、22 流派索引、平台表、授权边界、白话汇报与新增物三级（2026-11-22 流程化重构；2026-11-26 扩至 22 流派；2026-12-12 宿主映射加 omp 分工助手一项）。"
     },
     {
       "path": "skills/story-long-write/references/flow-opening-plan.md",
@@ -87,8 +87,8 @@
     },
     {
       "path": "skills/story-long-write/references/agent-calls.md",
-      "budget": 2350,
-      "why": "长篇子代理派发手册（只在派发子代理时读）。"
+      "budget": 2400,
+      "why": "长篇子代理派发手册（只在派发子代理时读；2026-12-12 加 omp `task` 工具的填法）。"
     },
     {
       "path": "skills/story-long-write/references/tracking-protocol.md",
@@ -207,8 +207,8 @@
     },
     {
       "path": "skills/story-short-write/SKILL.md",
-      "budget": 7000,
-      "why": "短篇自包含主入口：核心笔法、竖屏排版、平台表、Phase 1–4 流程、白话模板与计字命令（折叠原 15 份非流派参考文件，整篇热路径从 33K 降至 ~10K）。"
+      "budget": 7050,
+      "why": "短篇自包含主入口：核心笔法、竖屏排版、平台表、Phase 1–4 流程、白话模板与计字命令（折叠原 15 份非流派参考文件，整篇热路径从 33K 降至 ~10K；2026-12-12 宿主映射加 omp 分工助手一项）。"
     },
     {
       "path": "skills/story-short-write/references/benchmark-recall.md",
@@ -531,7 +531,7 @@
           "files": [
             "skills/story-setup/references/deploy-omp.md"
           ],
-          "budget": 16500
+          "budget": 17700
         }
       ],
       "why": "v0.8.2：部署按宿主拆分，入口只读当前宿主那一份。 已部署项目的 target_cli 可以是多端组合，各端部署文件在同一次调用里依次整读，登记为叠加。9 端全选最坏约 48.7K，超过 35K 上限，列入 path_ceiling.exempt：这是部署时刻、不写正文，部署文件都是机械清单，常见的 claude-code＋codex＋opencode 约 26.5K，4 端以内都在 35K 内。",

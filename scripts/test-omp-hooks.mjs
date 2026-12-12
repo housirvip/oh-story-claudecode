@@ -281,6 +281,14 @@ test("omp context carries one session note in the main session and switches to t
     assert.deepEqual(bare.messages.slice(0, -1), history, "原有消息原样保留")
     assert.match(bare.messages.at(-1).content, /^\[story omp\] 当前宿主是 omp/)
     assert.doesNotMatch(bare.messages.at(-1).content, /\[story context\]/)
+    // 宿主须知按分工助手的部署现状写：旧版部署没有 .omp/agents/ 时不让主会话去派不存在的角色
+    assert.match(bare.messages.at(-1).content, /没有部署分工助手/)
+    write(path.join(root, ".omp/agents/narrative-writer.md"), "---\nname: narrative-writer\n---\n")
+    const withAgents = await call("context", { messages: history })
+    assert.match(withAgents.messages.at(-1).content, /分工助手在 `\.omp\/agents\/`/)
+    assert.match(withAgents.messages.at(-1).content, /用 `task` 工具按名派发/)
+    assert.match(withAgents.messages.at(-1).content, /只有角色缺失或派出失败时才由当前对话直接完成/)
+    assert.doesNotMatch(withAgents.messages.at(-1).content, /没有部署分工助手/)
     // 每次请求现算：会话中途出现部署标记和书目，下一次请求就带上，不用等新开会话
     write(path.join(root, ".story-deployed"), `agents_version: ${CURRENT_AGENTS_VERSION}\ntarget_cli: omp\n`)
     let book = scaffoldBook(root)
@@ -376,6 +384,33 @@ test("omp context carries one session note in the main session and switches to t
     await callGaps("session_compact", {})
     result = await callGaps("context", { messages: history })
     assert.match(result.messages.at(-1).content, /Context was compacted\. Check 追踪\/上下文\.md to restore context\./)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("omp guard and post-write check also run inside a task-agent session", async () => {
+  const root = mkTmp("omp-subagent-guard-")
+  try {
+    const hook = deployOmpHooks(root)
+    const { call } = await bind(hook, root)
+    const book = scaffoldBook(root)
+    // omp 给分工助手各开一个会话，扩展在每个会话里各绑定一次；写手会话的 ctx.agent.kind 是 sub
+    const writer = { agent: { kind: "sub", name: "narrative-writer", id: "0-writer", depth: 1 } }
+    const chapter = path.join(book, "正文/第001章_开端.md")
+
+    let result = await call("tool_call", { toolName: "write", input: { path: chapter, content: "x" } }, writer)
+    assert.equal(result.block, true, "写手会话里缺细纲同样拦下")
+    assert.match(result.reason, /缺少细纲/)
+
+    writeOutline(path.join(book, "大纲/细纲_第1章.md"))
+    writeCleanState(book)
+    assert.equal(await call("tool_call", { toolName: "write", input: { path: chapter, content: "x" } }, writer), undefined)
+
+    write(chapter, "###第1章 开端\n\n\n江晨推开门，柜台后坐着师父。\n\n\n雨还在下。\n")
+    result = await call("tool_result", { toolName: "write", input: { path: chapter, content: "x" } }, writer)
+    assert.match(result.additionalContext, /正文兜底检测/)
+    assert.match(result.additionalContext, /空行/, "写手会话里的写后检查照常把发现交回写手")
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }

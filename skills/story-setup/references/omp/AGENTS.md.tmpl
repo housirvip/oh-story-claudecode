@@ -15,10 +15,10 @@
 | `/story-deslop` | story-deslop | 去除 AI 写作痕迹 |
 | `/story-cover` | story-cover | 生成封面图 |
 | `/story-publish` | story-publish | 发布准备：整理并核对平台书籍资料 |
-| `/story-review` | story-review | 多视角审查；没有分工助手时由当前对话单独完成 |
+| `/story-review` | story-review | 多视角审查；所需角色不可用时降级 solo |
 | `/story-import` | story-import | 逆向导入已有小说到项目结构 |
 | `/story` | story | 工具箱路由 · 模糊意图自动分发 |
-| `/story-setup` | story-setup | 部署 omp 下的 Skills、命令、写作守卫与 AGENTS.md |
+| `/story-setup` | story-setup | 部署 omp 下的 Skills、命令、分工助手、写作守卫与 AGENTS.md |
 | `/browser-cdp` | browser-cdp | 浏览器 CDP 工具 |
 
 ## 文件结构
@@ -26,6 +26,7 @@
 - `.omp/skills/` — 项目本地 Skills（oh-story 的 14 个）
 - `.omp/commands/` — 上表里的 `/story-*` 命令
 - `.omp/hooks/pre/` — oh-story 写作守卫，omp 每次开会话自动加载
+- `.omp/agents/` — 7 个分工助手（story-architect、narrative-writer、consistency-checker 等）
 - `拆文库/` — 拆文分析结果
 - `{书名}/正文/` — 长篇章节正文
 - `{书名}/正文.md` — 短篇正文
@@ -38,7 +39,7 @@
 
 - 写正文前必须先有对应大纲：长篇需要 `大纲/细纲_第N章*.md`（或区间细纲 `大纲/细纲_第A-B章*.md`），短篇需要 `小节大纲.md`。写文件前有一道机械检查，会拦下缺细纲、细纲空壳或追踪文件损坏的写入；Skill 流程本身也必须遵守，不要换一种写法绕过它。
 - 正文写入后会自动检查落盘、截断、占位符、工程词泄漏、复读和标题重复；字数只由写作流程最后的一次 `chapter check` 测量。
-- omp 下没有部署分工助手：需要 story-architect、narrative-writer、consistency-checker 等角色的步骤，由当前对话直接完成，并用一句白话告诉作者（如「这次由我直接完成」），不提示去装插件或重跑部署。
+- omp 支持任务助手。`story-architect`、`narrative-writer`、`consistency-checker` 等角色在 `.omp/agents/`，通过 `task` 工具按名派发（`tasks[]` 项的 `agent` 字段，另带必填的 `context`）；不检查别的目录，不因宿主名固定降级。仅所需角色/工具缺失或调用失败时由当前对话直接完成，并用一句白话告诉作者（如「这次由我直接完成」）。
 - 上下文压缩后，写作守卫会提醒先读 `{书名}/追踪/上下文.md`；按下面「Compact 后恢复上下文」执行。
 
 ## 与作者协作

@@ -64,7 +64,7 @@ template = (root / "AGENTS.md.tmpl").read_text(encoding="utf-8")
 assert "# {项目名} — 网文写作工具集（omp）" in template, "AGENTS template must carry the marker story-setup detects"
 for name in skills:
     assert f"`/{name}`" in template and name in template, f"AGENTS template must route {name}"
-for anchor in ["skill://", "由当前对话直接完成", "Compact 后恢复上下文", ".omp/hooks/pre/"]:
+for anchor in ["skill://", "由当前对话直接完成", "Compact 后恢复上下文", ".omp/hooks/pre/", ".omp/agents/", "`task`"]:
     assert anchor in template, f"AGENTS template missing: {anchor}"
 print("  OK 14 commands (frontmatter, $ARGUMENTS, skill:// routing) + AGENTS template")
 PY
@@ -83,7 +83,9 @@ assert_grep 'check-ignore' "$DEPLOY" "omp deploy must check that .omp/commands i
 assert_grep '项目有 `\.omp/AGENTS\.md`' "$DEPLOY" "omp deploy must merge instructions into the native file omp actually reads"
 assert_grep '项目根有 `CLAUDE\.md` 或 `\.claude/CLAUDE\.md` → 跳过' "$DEPLOY" "omp deploy must not write AGENTS.md when a Claude instruction file shadows it"
 assert_grep '不要新建这个文件' "$DEPLOY" "omp deploy must not create .omp/AGENTS.md (it shadows the project root's instruction files)"
-assert_grep '不创建 `\.omp/agents/`、`\.omp/rules/`' "$DEPLOY" "story-setup must document the omp agent boundary"
+assert_grep 'references/omp/agents/' "$DEPLOY" "story-setup manifest missing the 7 omp task agents"
+assert_grep 'omp 部署 7 个项目助手' "$DEPLOY" "story-setup must document that omp deploys the 7 roles"
+assert_grep '不创建 `\.omp/rules/`' "$DEPLOY" "story-setup must document that omp deploys no rules"
 assert_grep 'fail-closed' "$DEPLOY" "omp deploy must document why the adapter never throws"
 for other in claude-code codex opencode antigravity zcode openclaw reasonix generic; do
   if grep -Eq "references/$other/AGENTS\\.md\\.tmpl" "$DEPLOY"; then
@@ -114,10 +116,16 @@ echo "  OK project instructions merge into an existing .omp/AGENTS.md"
 node --test scripts/test-omp-hooks.mjs
 echo "  OK hook behavior regressions"
 
+# 7 个分工助手是从 Claude 模板生成的 omp 任务助手：提交的产物必须与模板同步，前言与正文按 omp 契约改写过。
+python3 scripts/generate-omp-agents.py --check
+python3 scripts/test-omp-agents.py
+echo "  OK 7 omp task agents (generated from templates, bounded tools, blocking)"
+
 if [ "${OMP_REAL_CHECK:-0}" = "1" ]; then
   command -v omp >/dev/null 2>&1 || fail "OMP_REAL_CHECK=1 but omp is not on PATH"
   PROJECT="$TMP_DIR/project"
-  mkdir -p "$PROJECT/.omp/hooks/pre" "$PROJECT/.omp/commands" "$PROJECT/.omp/skills"
+  mkdir -p "$PROJECT/.omp/hooks/pre" "$PROJECT/.omp/commands" "$PROJECT/.omp/skills" "$PROJECT/.omp/agents"
+  cp "$ROOT"/agents/*.md "$PROJECT/.omp/agents/"
   for skill in skills/*/; do
     name="$(basename "$skill")"
     [ -f "$skill/SKILL.md" ] || continue
@@ -141,7 +149,9 @@ export default function ompProbe() {}
 JS
   (cd "$PROJECT" && omp render-system --no-skills --no-rules >/dev/null)
   (cd "$PROJECT" && omp skill list --json > "$TMP_DIR/skills.json")
-  python3 - "$PROJECT/.omp/hooks/pre/probe.json" "$TMP_DIR/skills.json" <<'PY'
+  # omp 把发现的助手列在 task 工具的提示里；这一步不调用模型。
+  (cd "$PROJECT" && omp render-system --tool=task > "$TMP_DIR/task.txt")
+  python3 - "$PROJECT/.omp/hooks/pre/probe.json" "$TMP_DIR/skills.json" "$TMP_DIR/task.txt" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -158,8 +168,28 @@ for item in listed:
 for name in skills:
     sources = [item.get("source") for item in by_name.get(name, [])]
     assert "native:project" in sources, f"{name} not discovered from .omp/skills: {sources}"
+
+# 真实 omp 解析 7 个助手：名字、阻塞、只读角色没有写工具，都按 task 工具提示里的名单核对。
+roster = {}
+for line in Path(sys.argv[3]).read_text(encoding="utf-8").splitlines():
+    if line.startswith("- `"):
+        roster[line.split("`")[1]] = line
+agents_dir = Path("skills/story-setup/references/omp/agents")
+names = sorted(path.stem for path in agents_dir.glob("*.md"))
+assert len(names) == 7, names
+for name in names:
+    entry = roster.get(name)
+    assert entry, f"omp did not discover {name}: {sorted(roster)}"
+    assert "BLOCKING" in entry, f"{name} must block the caller: {entry}"
+    tools = entry.split("(tools: ", 1)[1].split(")", 1)[0] if "(tools: " in entry else ""
+    declared = next(line for line in (agents_dir / f"{name}.md").read_text(encoding="utf-8").splitlines() if line.startswith("tools: "))
+    assert tools == declared.removeprefix("tools: "), (name, tools, declared)
+for name in ("consistency-checker", "story-explorer"):
+    assert "(read-only, no edits)" in roster[name], roster[name]
+    assert "(tools: read, grep, glob)" in roster[name], roster[name]
+assert "(tools: read, grep, glob, write, edit, bash)" in roster["narrative-writer"], roster["narrative-writer"]
 PY
-  echo "  OK omp CLI loaded the deployed hook and discovered 14 project skills"
+  echo "  OK omp CLI loaded the deployed hook, discovered 14 project skills and 7 task agents"
 fi
 
 echo ""
