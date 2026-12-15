@@ -149,10 +149,11 @@ def test_role_specific_adaptation() -> None:
         )
         write_text(
             source / "story-researcher.md",
-            "---\nname: story-researcher\ndescription: |\n  WebSearch/webReader 作为兜底\n"
+            "---\nname: story-researcher\ndescription: |\n  其次 WebSearch/webReader，最后才用 CDP (agent-browser)\n"
             "tools: [Read, Glob, Grep, Bash, Write]\ndisallowedTools: [Edit]\nmaxTurns: 3\n---\n"
-            "**核心原则：CDP 优先，WebSearch 兜底。**\n\n```\n1. WebSearch 搜索关键词\n3. webReader 读取完整页面内容\n```\n"
-            "CDP 和 WebSearch 均不可用（如 WebSearch 配额耗尽、webReader 返回错误）。\n",
+            "**核心原则：MCP 联网工具优先，WebSearch/webReader 次之，CDP 最后。**\n\n"
+            "```\n2. WebSearch / webReader → 宿主内置联网工具\n1. WebSearch 搜索关键词\n3. webReader 读取完整页面内容\n```\n"
+            "MCP 联网工具、WebSearch/webReader 和 CDP 都不可用（如 WebSearch 配额耗尽、webReader 返回错误）。\n",
         )
         write_text(source / "chapter-extractor.md", f"---\nname: chapter-extractor\ndescription: x\n{base}---\nBody.\n")
         result = run("--source", str(source), "--dest", str(destination))
@@ -175,6 +176,9 @@ def test_role_specific_adaptation() -> None:
         assert "WebSearch" not in researcher_body
         assert "```text" not in researcher_body
         assert "1. web_search 搜索关键词\n3. read 读取完整页面内容" in researcher_body
+        assert "MCP 联网工具优先，`web_search` 与 `read`（读网页）次之，CDP 最后" in researcher_body
+        assert "2. web_search / read（读网页） → 宿主内置联网工具" in researcher_body
+        assert "其次 `web_search` 与 `read`（读网页），最后才用 CDP (agent-browser)" in (destination / "story-researcher.md").read_text(encoding="utf-8")
 
 
 def test_invalid_sources_fail_before_publish() -> None:

@@ -14,7 +14,7 @@ Writing skills call seven specialist agents as needed, falling back to the curre
 | **character-designer** | Sonnet | Character design — profiles, voice, motivation chains, dialogue writing |
 | **narrative-writer** | Opus | Narrative writer — prose writing, de-AI-ify, format compliance |
 | **consistency-checker** | Haiku | Consistency check — fact conflict scanning, foreshadowing tracking, S1-S4 grading reports |
-| **story-researcher** | Sonnet | Research — CDP search + full-text extraction, multi-source cross-verification, structured reference files |
+| **story-researcher** | Sonnet | Research — search + full-text extraction via MCP web tools first (then WebSearch/webReader, CDP last), multi-source cross-verification, structured reference files |
 | **story-explorer** | Haiku | Story query — read-only character/foreshadowing/setting/progress lookup, quick context loading |
 | **chapter-extractor** | Haiku | Chapter extraction and legacy-asset cleanup — chapter facts, per-chapter plot points, and cross-chapter plot arcs |
 

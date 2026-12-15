@@ -35,17 +35,15 @@ READ_ONLY_ROLES = frozenset({"consistency-checker", "story-explorer"})
 EXTRA_TOOLS = {"story-researcher": ("web_search",)}
 TOOL_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_-])(Read|Glob|Grep|Write|Edit|Bash)(?![A-Za-z0-9_-])")
 TOOL_CHAIN_RE = re.compile(r"(?:Read|Glob|Grep|Write|Edit|Bash)/$")
-# story-researcher 把 Claude Code 的 WebSearch/webReader 当兜底；omp 里换成 `web_search` 和能读网址的 `read`。
+# story-researcher 把 Claude Code 的 WebSearch/webReader 当次选（MCP 联网工具之后）；omp 里换成 `web_search` 和能读网址的 `read`。
 RESEARCHER_REPLACEMENTS = (
-    ("3. WebSearch / webReader → 兜底", "3. web_search / read（读网页） → 兜底"),
+    ("2. WebSearch / webReader → 宿主内置联网工具", "2. web_search / read（读网页） → 宿主内置联网工具"),
+    ("WebSearch/webReader 次之", "`web_search` 与 `read`（读网页）次之"),
+    ("WebSearch/webReader 和 CDP", "`web_search` 与 `read`（读网页）和 CDP"),
     ("1. WebSearch 搜索关键词", "1. web_search 搜索关键词"),
     ("3. webReader 读取完整页面内容", "3. read 读取完整页面内容"),
-    ("WebSearch/webReader 作为兜底", "`web_search` 与 `read`（读网页）作为兜底"),
-    ("WebSearch/webReader", "`web_search` 与 `read`（读网页）"),
-    ("CDP 优先，WebSearch 兜底", "CDP 优先，`web_search` 兜底"),
-    ("WebSearch 搜索关键词", "`web_search` 搜索关键词"),
     ("WebSearch 配额耗尽、webReader 返回错误", "`web_search` 配额耗尽、网页读取失败"),
-    ("CDP 和 WebSearch 均不可用", "CDP 和 `web_search` 均不可用"),
+    ("WebSearch/webReader", "`web_search` 与 `read`（读网页）"),
 )
 FRONTMATTER_KEYS = frozenset({"name", "description", "model", "tools", "blocking", "skills", "mcp"})
 

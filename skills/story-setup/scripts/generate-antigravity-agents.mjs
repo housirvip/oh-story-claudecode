@@ -116,56 +116,62 @@ function adaptBody(body, name, tools) {
     adapted = adapted.replace(new RegExp(`\\b${source}\\b`, "g"), targets.join("/"))
   }
 
-  if (name === "story-researcher" && /WebSearch|websearch|webReader|工具优先级/.test(adapted)) {
+  if (name === "story-researcher" && /WebSearch|websearch|webReader|MCP|工具优先级/.test(adapted)) {
     adapted = replaceRequired(
       adapted,
-      "**核心原则：CDP 优先，WebSearch 兜底。**",
+      "**核心原则：MCP 联网工具优先，WebSearch/webReader 次之，CDP 最后。**",
       "**核心原则：只在 CDP 可用时研究；否则交回父会话。**",
       "core principle line",
     )
     adapted = replaceRequired(
       adapted,
-      "CDP 可打开实际页面提取正文，搜索摘要用于定位来源；",
+      "MCP 联网工具指工具列表里由 MCP 服务器提供的搜索与网页抓取工具（名字通常以 `mcp__` 开头，含 search / fetch / scrape / extract），只用其中这两类；搜索结果只用来定位来源，正文要打开页面读到。",
       "Antigravity custom subagent 只通过 `run_command` 使用 CDP；不假定存在额外联网工具。",
-      "CDP note line",
+      "MCP explainer line",
     )
     adapted = replaceRequired(
       adapted,
-      "3. WebSearch / webReader → 兜底（CDP 不可用或页面打不开时）",
-      "3. CDP 不可用或页面打不开 → 返回结构化 research gap，由父会话继续",
-      "tool priority item 3",
+      /```\n1\. MCP 搜索 \+ 抓取[\s\S]*?```/,
+      "```\n1. CDP (agent-browser) → Google 搜索 → 从 DOM 提取链接 → 导航到目标页 → 提取正文\n2. CDP 换引擎 → Bing 搜索（Google 不可达时，方法相同）\n```",
+      "tool priority block",
     )
     adapted = replaceRequired(
       adapted,
-      "直接改用 WebSearch/webReader",
-      "返回结构化 research gap，由父会话继续",
-      "step 1 fallback phrase",
+      /### 第二步：MCP 联网工具搜索并抓取\n[\s\S]*?(?=### 第四步：CDP（兜底）)/,
+      "",
+      "MCP and WebSearch steps",
     )
     adapted = replaceRequired(
       adapted,
-      "降级到 WebSearch/webReader 兜底",
-      "返回结构化 research gap，由父会话继续",
-      "step 2 fallback phrase",
+      /#### 全部途径都拿不到资料时\n[\s\S]*?(?=\n### 第五步：多源交叉与整理输出)/,
+      "#### CDP 不可用时交回父会话\n\n返回 `status: \"failed\"`，在 `gaps` 中说明 CDP 不可用或页面提取失败，并给出建议检索词与候选来源类型。不要自行声称已调用联网兜底，也不要编造内容。\n",
+      "failure protocol section",
     )
     adapted = replaceRequired(
       adapted,
-      /### 第三步：WebSearch\/webReader（兜底）[\s\S]*?(?=\n### 第四步：整理输出)/,
-      "### 第三步：CDP 不可用时交回父会话\n\n返回 `status: \"failed\"`，在 `gaps` 中说明 CDP 不可用或页面提取失败，并给出建议检索词与候选来源类型。不要自行声称已调用联网兜底，也不要编造内容。\n",
-      "step 3 WebSearch fallback section",
+      "### 第四步：CDP（兜底）",
+      "### 第二步：CDP 搜索",
+      "CDP step heading",
     )
     adapted = replaceRequired(
       adapted,
-      '"search_engine": "google | bing | websearch"',
+      "### 第五步：多源交叉与整理输出",
+      "### 第三步：多源交叉与整理输出",
+      "output step heading",
+    )
+    adapted = replaceRequired(
+      adapted,
+      '"search_engine": "mcp | websearch | google | bing"',
       '"search_engine": "google | bing"',
       "JSON search_engine enum",
     )
-    if (/websearch|webreader/i.test(adapted)) {
-      fail("story-researcher adaptation drift: leftover WebSearch/webReader reference in adapted body")
+    if (/websearch|webreader|mcp/i.test(adapted)) {
+      fail("story-researcher adaptation drift: leftover MCP/WebSearch/webReader reference in adapted body")
     }
   }
 
   const researchNote = name === "story-researcher"
-    ? "- This custom subagent has no WebSearch/webReader tool. Prefer CDP through `run_command`; if CDP is unavailable, return a structured research gap to the parent agent and never claim that web fallback ran.\n"
+    ? "- This custom agent must not assume MCP / WebSearch / webReader tools exist. Prefer CDP through `run_command`; if CDP is unavailable, return a structured research gap to the parent agent and never claim that web fallback ran.\n"
     : ""
 
   return `${adapted.trimEnd()}\n\n---\n\nAntigravity adaptation notes:\n` +
@@ -197,7 +203,12 @@ function renderAgent(sourceFile) {
   const sourceSkills = parseInlineList(data.skills)
   const rawDescription = String(data.description)
   const description = name === "story-researcher" && /WebSearch|webReader/i.test(rawDescription)
-    ? replaceRequired(rawDescription, "WebSearch/webReader 作为兜底", "CDP 不可用时返回缺口，由父会话联网检索", "description WebSearch fallback")
+    ? replaceRequired(
+        rawDescription,
+        /优先使用 MCP 联网工具（搜索 \+ 抓取网页），\n\s*其次 WebSearch\/webReader，最后才用 CDP \(agent-browser\)。/,
+        "优先使用 CDP (agent-browser) 搜索并提取完整正文，CDP 不可用时返回缺口，由父会话联网检索。",
+        "description MCP/WebSearch priority",
+      )
     : rawDescription
 
   const frontmatter = [

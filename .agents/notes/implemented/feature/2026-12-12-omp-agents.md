@@ -2,7 +2,7 @@
 
 Status: implemented
 Date: 2026-12-12
-Related: [新增 omp（oh-my-pi）宿主适配](2026-12-12-omp-adapter.md)（那篇的 Phase 1 决定不部署助手，本篇翻转其中助手这一条，规则仍不部署）、[五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)
+Related: [新增 omp（oh-my-pi）宿主适配](2026-12-12-omp-adapter.md)（那篇的 Phase 1 决定不部署助手，本篇翻转其中助手这一条，规则仍不部署）、[五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)、[资料研究 MCP 联网工具优先](2026-12-15-researcher-mcp-first.md)
 
 ## Problem
 
@@ -35,7 +35,7 @@ omp 本身支持任务助手：项目 `.omp/agents/*.md`，模型用 `task` 工�
 
 | 模板 | omp 产物 |
 |---|---|
-| `tools` 减去 `disallowedTools` | `tools:`，按固定顺序写成逗号列表；`story-researcher` 另加 `web_search`（模板里的 WebSearch 兜底是宿主内置工具） |
+| `tools` 减去 `disallowedTools` | `tools:`，按固定顺序写成逗号列表；`story-researcher` 另加 `web_search`（模板里排在 MCP 联网工具之后的 WebSearch/webReader 是宿主内置工具） |
 | `model: haiku`（三个只读/机械角色） | `model: "@smol"`；没有可用模型时 omp 回退主会话模型 |
 | `model: opus` / `sonnet`（创作角色） | 不写 `model`，继承主会话，同 ZCode |
 | — | `blocking: true`：结果随本次 `task` 调用交回 |

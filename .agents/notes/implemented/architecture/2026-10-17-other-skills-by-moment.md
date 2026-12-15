@@ -2,7 +2,7 @@
 
 Status: implemented
 Date: 2026-10-17
-Related: [写作 references 按时刻重组](2026-10-17-write-references-by-moment.md)、[导入按时刻分文件](2026-09-26-import-by-moment.md)、[去味三层诊断](2026-10-15-deslop-three-layer.md)、[导入文档契约断点](../bug-fix/2026-10-14-import-doc-contract-gaps.md)、[审稿文档精修](../bug-fix/2026-10-14-polish-story-review-docs.md)、[去味文档契约断点](../bug-fix/2026-10-14-deslop-doc-contract-gaps.md)、[部署文案与部署上下文](../simplification/2026-10-14-setup-prose-and-deployment-context.md)、[路由精修](../simplification/2026-10-14-polish-story-router.md)、[封面文档精修](../bug-fix/2026-10-14-polish-story-cover-docs.md)、[browser-cdp 文档精修](../bug-fix/2026-10-14-polish-browser-cdp-docs.md)、[交接契约测试](../testing/2026-10-17-handoff-contract-fixtures.md)
+Related: [写作 references 按时刻重组](2026-10-17-write-references-by-moment.md)、[导入按时刻分文件](2026-09-26-import-by-moment.md)、[去味三层诊断](2026-10-15-deslop-three-layer.md)、[导入文档契约断点](../bug-fix/2026-10-14-import-doc-contract-gaps.md)、[审稿文档精修](../bug-fix/2026-10-14-polish-story-review-docs.md)、[去味文档契约断点](../bug-fix/2026-10-14-deslop-doc-contract-gaps.md)、[部署文案与部署上下文](../simplification/2026-10-14-setup-prose-and-deployment-context.md)、[路由精修](../simplification/2026-10-14-polish-story-router.md)、[封面文档精修](../bug-fix/2026-10-14-polish-story-cover-docs.md)、[browser-cdp 文档精修](../bug-fix/2026-10-14-polish-browser-cdp-docs.md)、[交接契约测试](../testing/2026-10-17-handoff-contract-fixtures.md)、[资料研究 MCP 联网工具优先](../feature/2026-12-15-researcher-mcp-first.md)
 
 ## Problem
 

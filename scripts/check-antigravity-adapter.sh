@@ -119,18 +119,21 @@ for agent in agents:
     assert f'TypeName: "{name}"' in text
     assert 'send_message' in text and 'read_file' in text and 'write_file' in text and 'edit_file' in text
 researcher = (root / 'story-researcher/agent.md').read_text(encoding='utf-8')
-assert 'has no WebSearch/webReader tool' in researcher
+assert 'must not assume MCP / WebSearch / webReader tools exist' in researcher
 assert 'never claim that web fallback ran' in researcher
-assert '### 第三步：WebSearch/webReader（兜底）' not in researcher
-assert 'WebSearch/webReader（兜底）' not in researcher
-assert 'CDP 不可用时交回父会话' in researcher
-assert 'Antigravity custom subagent 只通过 `run_command` 使用 CDP' in researcher
-assert 'google | bing | websearch' not in researcher
-assert 'WebSearch/webReader 作为兜底' not in researcher
+# Antigravity 子代理不假定有 MCP 与内置联网工具：前言和正文只留 CDP 一条途径。
+researcher_main = researcher.split('Antigravity adaptation notes:')[0]
+researcher_lower = researcher_main.lower()
+assert 'mcp' not in researcher_lower, researcher_main
+assert 'websearch' not in researcher_lower and 'webreader' not in researcher_lower
+assert 'CDP 不可用时交回父会话' in researcher_main
+assert '### 第二步：CDP 搜索' in researcher_main and '### 第四步' not in researcher_main
+assert 'Antigravity custom subagent 只通过 `run_command` 使用 CDP' in researcher_main
+assert '"search_engine": "google | bing"' in researcher_main
 PY
 
 mkdir -p "$TMP_DIR/drift-source" "$TMP_DIR/drift-dest"
-sed 's/CDP 可打开实际页面提取正文，搜索摘要用于定位来源；/DRIFTED_CDP_NOTE/' \
+sed 's/由 MCP 服务器提供的搜索与网页抓取工具/DRIFTED_MCP_NOTE/' \
   skills/story-setup/references/templates/agents/story-researcher.md \
   > "$TMP_DIR/drift-source/story-researcher.md"
 if node "$GENERATOR" --source "$TMP_DIR/drift-source" --dest "$TMP_DIR/drift-dest" >/dev/null 2>&1; then
