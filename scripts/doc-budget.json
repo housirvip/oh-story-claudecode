@@ -12,8 +12,8 @@
   "files": [
     {
       "path": "skills/story/SKILL.md",
-      "budget": 4600,
-      "why": "主入口路由：意图分发、工具箱菜单、查资料子代理派发与冷路径工作台指针（2026-11-26 拆出 dashboard-and-update.md 后登记锁住瘦身收益）。"
+      "budget": 4700,
+      "why": "主入口路由：意图分发、工具箱菜单、查资料子代理派发与冷路径工作台指针（2026-11-26 拆出 dashboard-and-update.md 后登记锁住瘦身收益；2026-12-15 加查资料的模型档位规则：例行查证用快模型，关键查证才升级）。"
     },
     {
       "path": "skills/story-publish/SKILL.md",

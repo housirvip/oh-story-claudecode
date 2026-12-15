@@ -26,9 +26,9 @@ _SPEC.loader.exec_module(zcode)
 # Claude 工具名 → omp 内置工具名。omp 只认白名单，`disallowedTools` 的效果靠不列出对应工具实现。
 TOOL_NAMES = {"Read": "read", "Glob": "glob", "Grep": "grep", "Write": "write", "Edit": "edit", "Bash": "bash"}
 TOOL_ORDER = ("read", "grep", "glob", "write", "edit", "bash", "web_search")
-# 模板里钉 haiku 的只读/机械角色走 omp 的快模型角色（没配usable模型时 omp 回退主会话模型）；
-# 创作角色不写 model，继承主会话模型，和 ZCode 插件角色一致。
-FAST_ROLES = frozenset({"consistency-checker", "story-explorer", "chapter-extractor"})
+# 模板里钉 haiku 的角色走 omp 的快模型角色（没配usable模型时 omp 回退主会话模型）：三个只读/机械角色，
+# 加上资料研究员（检索读大量网页，例行查证用快模型）；创作角色不写 model，继承主会话模型，和 ZCode 插件角色一致。
+FAST_ROLES = frozenset({"consistency-checker", "story-explorer", "chapter-extractor", "story-researcher"})
 # 只读角色不接 MCP 服务器：omp 把 MCP 工具叠加在白名单之外，带联网或写入动作的 MCP 工具会绕开“只读”。
 READ_ONLY_ROLES = frozenset({"consistency-checker", "story-explorer"})
 # 模板里当宿主内置工具用的能力，omp 里要点名才给。

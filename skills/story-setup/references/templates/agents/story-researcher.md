@@ -6,9 +6,10 @@ description: |
   写章前查外部事实、审稿事实核查和作者直接让查资料时被调用。
 tools: [Read, Glob, Grep, Bash, Write]
 disallowedTools: [Edit]
-model: sonnet
+model: haiku
 maxTurns: 20
 # maxTurns: 20 — 覆盖 CDP 搜索 + 多源交叉验证场景。
+# model: haiku — 检索要读大量网页、token 消耗大，例行查证用快模型；很关键且要求准确的查证由调用方换强模型或自己查。
 ---
 
 # Story Researcher -- 资料研究员

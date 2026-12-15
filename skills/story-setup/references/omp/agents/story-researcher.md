@@ -4,6 +4,7 @@ description: |
   小说写作资料研究 agent。接收研究查询，优先使用 MCP 联网工具（搜索 + 抓取网页），
   其次 `web_search` 与 `read`（读网页），最后才用 CDP (agent-browser)。输出带来源引用的结构化 Markdown 参考文件。
   写章前查外部事实、审稿事实核查和作者直接让查资料时被调用。
+model: "@smol"
 tools: read, grep, glob, write, bash, web_search
 blocking: true
 skills: []

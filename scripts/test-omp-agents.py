@@ -35,7 +35,7 @@ EXPECTED_TOOLS = {
     "story-explorer": "read, grep, glob",
     "story-researcher": "read, grep, glob, write, bash, web_search",
 }
-FAST_ROLES = {"chapter-extractor", "consistency-checker", "story-explorer"}
+FAST_ROLES = {"chapter-extractor", "consistency-checker", "story-explorer", "story-researcher"}
 ALLOWED_KEYS = {"name", "description", "model", "tools", "blocking", "skills", "mcp"}
 
 
@@ -171,7 +171,8 @@ def test_role_specific_adaptation() -> None:
 
         researcher, researcher_body = frontmatter(destination / "story-researcher.md")
         assert researcher["tools"] == "read, grep, glob, write, bash, web_search"
-        assert "model" not in researcher and "mcp" not in researcher, researcher
+        # 资料研究员读大量网页，按模板的 haiku 走快模型；MCP 联网工具照常叠加。
+        assert researcher["model"] == '"@smol"' and "mcp" not in researcher, researcher
         assert "WebSearch/webReader" not in researcher_body and "webReader" not in researcher_body
         assert "WebSearch" not in researcher_body
         assert "```text" not in researcher_body

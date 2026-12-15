@@ -2,7 +2,7 @@
 
 Status: implemented
 Date: 2026-12-12
-Related: [新增 omp（oh-my-pi）宿主适配](2026-12-12-omp-adapter.md)（那篇的 Phase 1 决定不部署助手，本篇翻转其中助手这一条，规则仍不部署）、[五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)、[资料研究 MCP 联网工具优先](2026-12-15-researcher-mcp-first.md)
+Related: [新增 omp（oh-my-pi）宿主适配](2026-12-12-omp-adapter.md)（那篇的 Phase 1 决定不部署助手，本篇翻转其中助手这一条，规则仍不部署）、[五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)、[资料研究 MCP 联网工具优先](2026-12-15-researcher-mcp-first.md)、[资料研究员改用快模型](2026-12-15-researcher-fast-model.md)（本篇落地后资料研究员也钉 haiku）
 
 ## Problem
 
@@ -36,7 +36,7 @@ omp 本身支持任务助手：项目 `.omp/agents/*.md`，模型用 `task` 工�
 | 模板 | omp 产物 |
 |---|---|
 | `tools` 减去 `disallowedTools` | `tools:`，按固定顺序写成逗号列表；`story-researcher` 另加 `web_search`（模板里排在 MCP 联网工具之后的 WebSearch/webReader 是宿主内置工具） |
-| `model: haiku`（三个只读/机械角色） | `model: "@smol"`；没有可用模型时 omp 回退主会话模型 |
+| `model: haiku`（三个只读/机械角色；资料研究员自 2026-12-15 起也是 haiku） | `model: "@smol"`；没有可用模型时 omp 回退主会话模型 |
 | `model: opus` / `sonnet`（创作角色） | 不写 `model`，继承主会话，同 ZCode |
 | — | `blocking: true`：结果随本次 `task` 调用交回 |
 | — | `skills: []`：子会话不带 14 个 skill 的清单 |
@@ -84,7 +84,7 @@ omp 本身支持任务助手：项目 `.omp/agents/*.md`，模型用 `task` 工�
 
 - 多一份生成产物要同步；改模板后要重新生成，漏了 CI 会红。
 - omp 没有 `maxTurns`，跑偏的助手要到 200 次请求的软预算才被收住。
-- `@smol` 映射到什么模型由用户配置决定，三个只读/机械角色的质量跟着变。
+- `@smol` 映射到什么模型由用户配置决定，三个只读/机械角色与资料研究员的质量跟着变。
 - MCP 工具在 `tools` 之外叠加，所以带写入的角色（写手、拆文助手等）在配了 MCP 的机器上工具面比白名单宽；扩展工具（如 `report_issue`）任何角色都关不掉。
 - 拆文助手没有 Claude Code 那样的单文件写入强隔离。
 - `doc-budget.json` 调高了四处：`deploy-omp.md` 分支 16,500 → 17,700，`story-long-write/SKILL.md` 4,800 → 4,850，`agent-calls.md` 2,350 → 2,400，`story-short-write/SKILL.md` 7,000 → 7,050。三份路径的原因写进了各自的 `why`；分支条目没有 `why` 字段，多出的是第 8 步和 `mcp`、`thinking-level`、调用形状三条边界说明。
