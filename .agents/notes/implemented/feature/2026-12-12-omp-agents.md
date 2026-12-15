@@ -21,7 +21,7 @@ omp 本身支持任务助手：项目 `.omp/agents/*.md`，模型用 `task` 工�
 | 同步 | `Task` 默认同步 | 默认放后台（`detached = asyncJobManager && !blocking`），主会话拿到「已派出」就继续 |
 | 模型 | `opus` / `sonnet` / `haiku` | 选择器或角色别名；不写则继承主会话 |
 | skill | 子代理不自动带 | 默认带全部父 skill 清单 |
-| MCP 工具 | 子代理照常可用 | 叠加在 `tools` 白名单之外；前言不写 `mcp` 就全带 |
+| MCP 工具 | 工具表里照常列出，子代理里调不通（作者 2026-12-15 实测） | 叠加在 `tools` 白名单之外；前言不写 `mcp` 就全带；要联网的资料研究员改走 `magpie` 命令行，见 [omp 的资料研究员改用 magpie 命令行联网](2026-12-15-researcher-magpie-cli.md) |
 | 单角色 hook | `chapter-extractor` 的 inline `PreToolUse` | 没有对应挂载点 |
 | 发现 | 读 `.claude/agents/` | `fs.readdir` 直接列目录，不看 `.gitignore` |
 
@@ -35,7 +35,7 @@ omp 本身支持任务助手：项目 `.omp/agents/*.md`，模型用 `task` 工�
 
 | 模板 | omp 产物 |
 |---|---|
-| `tools` 减去 `disallowedTools` | `tools:`，按固定顺序写成逗号列表；`story-researcher` 另加 `web_search`（模板里排在 MCP 联网工具之后的 WebSearch/webReader 是宿主内置工具） |
+| `tools` 减去 `disallowedTools` | `tools:`，按固定顺序写成逗号列表；`story-researcher` 另加 `web_search`（模板里排在 MCP 联网工具之后的 WebSearch/webReader 是宿主内置工具；omp 里 MCP 联网工具那一步换成 `magpie` 命令行） |
 | `model: haiku`（三个只读/机械角色；资料研究员自 2026-12-15 起也是 haiku） | `model: "@smol"`；没有可用模型时 omp 回退主会话模型 |
 | `model: opus` / `sonnet`（创作角色） | 不写 `model`，继承主会话，同 ZCode |
 | — | `blocking: true`：结果随本次 `task` 调用交回 |
@@ -43,7 +43,7 @@ omp 本身支持任务助手：项目 `.omp/agents/*.md`，模型用 `task` 工�
 | — | `mcp: none`（只读的 `consistency-checker`、`story-explorer`）：子会话不接 MCP 服务器 |
 | `maxTurns`、`hooks`、注释行 | 丢弃 |
 
-正文改写：`.claude/skills/` 换成 `.omp/skills/`，「当前 Claude 部署」换成「当前 omp 部署」，`Agent(subagent_type: "x")` 换成「omp 任务助手 `x`」，正文里的 `Read` / `Glob` / `Grep` / `Write` / `Edit` / `Bash` 换成 omp 的小写工具名（行内代码里只改大小写，围栏代码块不动，`Read/Edit` 这类连写逐个换到），`story-researcher` 的 WebSearch / webReader 换成 `web_search` 和能读网址的 `read`。`/story-setup` 的斜杠写法照留：omp 部署后有同名命令。`chapter-extractor` 末尾加一段权限边界说明，同 ZCode。
+正文改写：`.claude/skills/` 换成 `.omp/skills/`，「当前 Claude 部署」换成「当前 omp 部署」，`Agent(subagent_type: "x")` 换成「omp 任务助手 `x`」，正文里的 `Read` / `Glob` / `Grep` / `Write` / `Edit` / `Bash` 换成 omp 的小写工具名（行内代码里只改大小写，围栏代码块不动，`Read/Edit` 这类连写逐个换到），`story-researcher` 的 WebSearch / webReader 换成 `web_search` 和能读网址的 `read`，MCP 联网工具那一步换成 `bash` 调 `magpie tool`（替换表逐句锚定模板，锚点失配时报错，见 [omp 的资料研究员改用 magpie 命令行联网](2026-12-15-researcher-magpie-cli.md)）。`/story-setup` 的斜杠写法照留：omp 部署后有同名命令。`chapter-extractor` 末尾加一段权限边界说明，同 ZCode。
 
 ### 部署与派发
 
@@ -85,7 +85,7 @@ omp 本身支持任务助手：项目 `.omp/agents/*.md`，模型用 `task` 工�
 - 多一份生成产物要同步；改模板后要重新生成，漏了 CI 会红。
 - omp 没有 `maxTurns`，跑偏的助手要到 200 次请求的软预算才被收住。
 - `@smol` 映射到什么模型由用户配置决定，三个只读/机械角色与资料研究员的质量跟着变。
-- MCP 工具在 `tools` 之外叠加，所以带写入的角色（写手、拆文助手等）在配了 MCP 的机器上工具面比白名单宽；扩展工具（如 `report_issue`）任何角色都关不掉。
+- MCP 工具在 `tools` 之外叠加，带写入的角色（写手、拆文助手等）的工具表看起来比白名单宽；作者 2026-12-15 实测子代理里调不通 MCP 工具，见 [omp 的资料研究员改用 magpie 命令行联网](2026-12-15-researcher-magpie-cli.md)。扩展工具（如 `report_issue`）任何角色都关不掉。
 - 拆文助手没有 Claude Code 那样的单文件写入强隔离。
 - `doc-budget.json` 调高了四处：`deploy-omp.md` 分支 16,500 → 17,700，`story-long-write/SKILL.md` 4,800 → 4,850，`agent-calls.md` 2,350 → 2,400，`story-short-write/SKILL.md` 7,000 → 7,050。三份路径的原因写进了各自的 `why`；分支条目没有 `why` 字段，多出的是第 8 步和 `mcp`、`thinking-level`、调用形状三条边界说明。
 - 子助手走的是和主会话一样的上游线路。作者在 Claude Code 里遇到的 499 如果来自线路对长请求的限制，omp 的写手也可能遇到；这一点只能靠真实使用观察。

@@ -35,15 +35,51 @@ READ_ONLY_ROLES = frozenset({"consistency-checker", "story-explorer"})
 EXTRA_TOOLS = {"story-researcher": ("web_search",)}
 TOOL_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_-])(Read|Glob|Grep|Write|Edit|Bash)(?![A-Za-z0-9_-])")
 TOOL_CHAIN_RE = re.compile(r"(?:Read|Glob|Grep|Write|Edit|Bash)/$")
-# story-researcher 把 Claude Code 的 WebSearch/webReader 当次选（MCP 联网工具之后）；omp 里换成 `web_search` 和能读网址的 `read`。
-RESEARCHER_REPLACEMENTS = (
-    ("2. WebSearch / webReader → 宿主内置联网工具", "2. web_search / read（读网页） → 宿主内置联网工具"),
-    ("WebSearch/webReader 次之", "`web_search` 与 `read`（读网页）次之"),
-    ("WebSearch/webReader 和 CDP", "`web_search` 与 `read`（读网页）和 CDP"),
-    ("1. WebSearch 搜索关键词", "1. web_search 搜索关键词"),
-    ("3. webReader 读取完整页面内容", "3. read 读取完整页面内容"),
-    ("WebSearch 配额耗尽、webReader 返回错误", "`web_search` 配额耗尽、网页读取失败"),
+# story-researcher：omp 的子代理里调不到 MCP 联网工具（作者实测），联网改用 `bash` 调 `magpie tool`，走的是主会话同一套
+# 网页搜索与抓取；其次才是宿主内置的 `web_search` 和能读网址的 `read`。锚点逐句取自模板，模板改了这些句子就在生成时报错。
+RESEARCHER_DESCRIPTION_REPLACEMENTS = (
+    ("优先使用 MCP 联网工具（搜索 + 抓取网页）", "优先用 `magpie` 命令行搜索与抓取网页"),
     ("WebSearch/webReader", "`web_search` 与 `read`（读网页）"),
+)
+RESEARCHER_MAGPIE_COMMANDS = "\n".join((
+    "用 `bash` 调 magpie（经主会话同一套联网工具搜索与读网页，要 magpie 开着；参数清单看 `magpie tools <工具名>`）：",
+    "",
+    "```bash",
+    "# 搜索：每条结果是「标题 — 链接」加页面节选；--count 是条数（1-20，默认 6）",
+    'magpie tool web_search "{搜索词}" --count 5',
+    "# 读网页：返回页面正文；--max_chars 是最多读多少字符（默认 20000），长页面按末尾提示用 --offset 接着读",
+    'magpie tool web_fetch --url "{搜索结果里的链接}" --max_chars 20000',
+    "```",
+))
+RESEARCHER_BODY_REPLACEMENTS = (
+    ("MCP 联网工具优先，WebSearch/webReader 次之", "`magpie` 命令行优先，`web_search` 与 `read`（读网页）次之"),
+    (
+        "MCP 联网工具指工具列表里由 MCP 服务器提供的搜索与网页抓取工具（名字通常以 `mcp__` 开头，含 search / fetch / scrape / extract），只用其中这两类；",
+        "`magpie` 命令行指用 `bash` 调 `magpie tool`：omp 的子代理里调不到 MCP 联网工具，这条命令走的是主会话同一套网页搜索与抓取；",
+    ),
+    (
+        "1. MCP 搜索 + 抓取 → 搜关键词 → 选权威来源 → 抓取正文（首选）",
+        "1. magpie 命令行 → `magpie tool web_search` 搜关键词 → 选权威来源 → `magpie tool web_fetch` 读正文（首选）",
+    ),
+    (
+        "2. WebSearch / webReader → 宿主内置联网工具（MCP 不可用或调用失败时）",
+        "2. web_search / read（读网页） → 宿主内置联网工具（没装 magpie 或命令报错时）",
+    ),
+    ("### 第二步：MCP 联网工具搜索并抓取", "### 第二步：`magpie` 命令行搜索并抓取"),
+    ("工具列表里有 MCP 联网工具时首选：", RESEARCHER_MAGPIE_COMMANDS),
+    ("1. MCP 搜索工具搜第一组搜索词", "1. `magpie tool web_search` 搜第一组搜索词"),
+    ("3. MCP 抓取工具打开选定来源", "3. `magpie tool web_fetch` 打开选定来源"),
+    ("4. 某页面抓取失败（反爬、要登录、靠脚本渲染）→", "4. 某页面抓取失败（403、反爬、要登录、靠脚本渲染、超时）→"),
+    ("MCP 联网工具调用报错或被禁用 → 第三步。", "`magpie` 命令不存在、magpie 没开或命令报错 → 第三步。"),
+    ("### 第三步：WebSearch/webReader", "### 第三步：`web_search` 与 `read`（读网页）"),
+    ("没有 MCP 联网工具时使用；", "`magpie` 命令用不了时使用；"),
+    ("1. WebSearch 搜索关键词", "1. `web_search` 搜索关键词"),
+    ("3. webReader 读取完整页面内容", "3. `read` 读取完整页面内容"),
+    (
+        "MCP 联网工具、WebSearch/webReader 和 CDP 都不可用或都失败（如 MCP 配额耗尽、WebSearch 配额耗尽、webReader 返回错误、",
+        "`magpie` 命令行、`web_search` 与 `read`（读网页）和 CDP 都不可用或都失败（如 magpie 没开或配额耗尽、`web_search` 配额耗尽、网页读取失败、",
+    ),
+    ('"search_engine": "mcp | websearch | google | bing"', '"search_engine": "magpie | websearch | google | bing"'),
 )
 FRONTMATTER_KEYS = frozenset({"name", "description", "model", "tools", "blocking", "skills", "mcp"})
 
@@ -84,8 +120,10 @@ def adapt_tool_names(text: str) -> str:
     return "\n".join(out)
 
 
-def adapt_researcher(text: str) -> str:
-    for old, new in RESEARCHER_REPLACEMENTS:
+def adapt_researcher(text: str, replacements: tuple[tuple[str, str], ...]) -> str:
+    for old, new in replacements:
+        if old not in text:
+            raise ValueError(f"story-researcher template anchor not found, update RESEARCHER_*_REPLACEMENTS: {old[:24]!r}")
         text = text.replace(old, new)
     return text
 
@@ -100,7 +138,7 @@ def adapt_body(body: str, name: str) -> str:
         adapted,
     )
     if name == "story-researcher":
-        adapted = adapt_researcher(adapted)
+        adapted = adapt_researcher(adapted, RESEARCHER_BODY_REPLACEMENTS)
     adapted = adapt_tool_names(adapted)
     if name == "chapter-extractor":
         adapted = (
@@ -138,7 +176,7 @@ def render_file(source: Path) -> tuple[str, str]:
     if not tools:
         raise ValueError(f"{source}: tools whitelist has zero effective tools")
     if name == "story-researcher":
-        description = adapt_researcher(description)
+        description = adapt_researcher(description, RESEARCHER_DESCRIPTION_REPLACEMENTS)
 
     output = ["---", f"name: {name}", *zcode.block_scalar(description)]
     if name in FAST_ROLES:

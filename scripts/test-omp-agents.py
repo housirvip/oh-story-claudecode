@@ -149,11 +149,20 @@ def test_role_specific_adaptation() -> None:
         )
         write_text(
             source / "story-researcher.md",
-            "---\nname: story-researcher\ndescription: |\n  其次 WebSearch/webReader，最后才用 CDP (agent-browser)\n"
+            "---\nname: story-researcher\ndescription: |\n  优先使用 MCP 联网工具（搜索 + 抓取网页），其次 WebSearch/webReader，最后才用 CDP (agent-browser)\n"
             "tools: [Read, Glob, Grep, Bash, Write]\ndisallowedTools: [Edit]\nmaxTurns: 3\n---\n"
             "**核心原则：MCP 联网工具优先，WebSearch/webReader 次之，CDP 最后。**\n\n"
-            "```\n2. WebSearch / webReader → 宿主内置联网工具\n1. WebSearch 搜索关键词\n3. webReader 读取完整页面内容\n```\n"
-            "MCP 联网工具、WebSearch/webReader 和 CDP 都不可用（如 WebSearch 配额耗尽、webReader 返回错误）。\n",
+            "MCP 联网工具指工具列表里由 MCP 服务器提供的搜索与网页抓取工具（名字通常以 `mcp__` 开头，含 search / fetch / scrape / extract），只用其中这两类；\n\n"
+            "```\n1. MCP 搜索 + 抓取 → 搜关键词 → 选权威来源 → 抓取正文（首选）\n"
+            "2. WebSearch / webReader → 宿主内置联网工具（MCP 不可用或调用失败时）\n```\n\n"
+            "### 第二步：MCP 联网工具搜索并抓取\n\n工具列表里有 MCP 联网工具时首选：\n\n"
+            "```\n1. MCP 搜索工具搜第一组搜索词，结果不够再换其余搜索词\n3. MCP 抓取工具打开选定来源，读取正文\n"
+            "4. 某页面抓取失败（反爬、要登录、靠脚本渲染）→ 换下一个来源\n```\n\n"
+            "MCP 联网工具调用报错或被禁用 → 第三步。\n\n"
+            "### 第三步：WebSearch/webReader\n\n没有 MCP 联网工具时使用；当前工具权限未授予它们时不直接调用，进第四步：\n\n"
+            "```\n1. WebSearch 搜索关键词\n3. webReader 读取完整页面内容\n```\n\n"
+            "如果 MCP 联网工具、WebSearch/webReader 和 CDP 都不可用或都失败（如 MCP 配额耗尽、WebSearch 配额耗尽、webReader 返回错误、CDP 页面打不开）：\n\n"
+            '"search_engine": "mcp | websearch | google | bing"\n',
         )
         write_text(source / "chapter-extractor.md", f"---\nname: chapter-extractor\ndescription: x\n{base}---\nBody.\n")
         result = run("--source", str(source), "--dest", str(destination))
@@ -171,16 +180,39 @@ def test_role_specific_adaptation() -> None:
 
         researcher, researcher_body = frontmatter(destination / "story-researcher.md")
         assert researcher["tools"] == "read, grep, glob, write, bash, web_search"
-        # 资料研究员读大量网页，按模板的 haiku 走快模型；MCP 联网工具照常叠加。
+        # 资料研究员读大量网页，按模板的 haiku 走快模型。
         assert researcher["model"] == '"@smol"' and "mcp" not in researcher, researcher
         assert "WebSearch/webReader" not in researcher_body and "webReader" not in researcher_body
         assert "WebSearch" not in researcher_body
         assert "```text" not in researcher_body
-        assert "1. web_search 搜索关键词\n3. read 读取完整页面内容" in researcher_body
-        assert "MCP 联网工具优先，`web_search` 与 `read`（读网页）次之，CDP 最后" in researcher_body
-        assert "2. web_search / read（读网页） → 宿主内置联网工具" in researcher_body
-        assert "其次 `web_search` 与 `read`（读网页），最后才用 CDP (agent-browser)" in (destination / "story-researcher.md").read_text(encoding="utf-8")
+        # omp 的子代理里调不到 MCP 联网工具：第二步换成 `bash` 调 `magpie tool`，两条命令原样进正文。
+        assert "**核心原则：`magpie` 命令行优先，`web_search` 与 `read`（读网页）次之，CDP 最后。**" in researcher_body
+        assert 'magpie tool web_search "{搜索词}" --count 5' in researcher_body
+        assert 'magpie tool web_fetch --url "{搜索结果里的链接}" --max_chars 20000' in researcher_body
+        assert "MCP 搜索工具" not in researcher_body and "MCP 抓取工具" not in researcher_body
+        assert "1. `web_search` 搜索关键词\n3. `read` 读取完整页面内容" in researcher_body
+        assert "2. web_search / read（读网页） → 宿主内置联网工具（没装 magpie 或命令报错时）" in researcher_body
+        assert '"search_engine": "magpie | websearch | google | bing"' in researcher_body
+        rendered = (destination / "story-researcher.md").read_text(encoding="utf-8")
+        assert "优先用 `magpie` 命令行搜索与抓取网页" in rendered
+        assert "其次 `web_search` 与 `read`（读网页），最后才用 CDP (agent-browser)" in rendered
 
+
+def test_researcher_anchor_drift_fails_before_publish() -> None:
+    # 模板改了被锚定的句子时生成器报错、不落盘，不会静默保留 Claude Code 的联网写法。
+    with tempfile.TemporaryDirectory(prefix="omp-agent-drift-") as raw:
+        root = Path(raw)
+        source = root / "source"
+        source.mkdir()
+        write_text(
+            source / "story-researcher.md",
+            "---\nname: story-researcher\ndescription: |\n  优先使用 MCP 联网工具（搜索 + 抓取网页），其次 WebSearch/webReader\n"
+            "tools: [Read]\n---\n**核心原则：换了一种写法。**\n",
+        )
+        result = run("--source", str(source), "--dest", str(root / "destination"))
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert "story-researcher template anchor not found" in result.stderr
+        assert not (root / "destination").exists()
 
 def test_invalid_sources_fail_before_publish() -> None:
     base = "maxTurns: 3\n"

@@ -2,14 +2,14 @@
 
 Status: implemented
 Date: 2026-12-15
-Related: [导入、审稿、去味、部署与路由按作者时刻重组](../architecture/2026-10-17-other-skills-by-moment.md)（资料研究改用 node 探测浏览器端口的出处）、[omp 部署 7 个分工助手](2026-12-12-omp-agents.md)（omp 生成器把 WebSearch/webReader 改写成 `web_search` 与 `read` 的对照表）
+Related: [导入、审稿、去味、部署与路由按作者时刻重组](../architecture/2026-10-17-other-skills-by-moment.md)（资料研究改用 node 探测浏览器端口的出处）、[omp 部署 7 个分工助手](2026-12-12-omp-agents.md)（omp 生成器把 WebSearch/webReader 改写成 `web_search` 与 `read` 的对照表）、[omp 的资料研究员改用 magpie 命令行联网](2026-12-15-researcher-magpie-cli.md)（修正本篇对 omp 子代理能用 MCP 工具的推断）
 
 ## Problem
 
 `story-researcher` 模板的工具优先级是「CDP 优先，WebSearch 兜底」：每次查资料第一步先用 node 探测浏览器调试端口，端口开着就用 `agent-browser --cdp` 在 Google/Bing 搜、从 DOM 抠链接、导航、`wait 5000`，再截正文前 8000 字符。宿主已经接了 MCP 搜索与网页抓取工具时，这条最重的路线仍排在最前：
 
 - 每次搜索都要在作者正在用的 Chrome 里导航，Google 不可达再换 Bing，每跳一次等 5 秒；端口没开还得作者同意才能启动浏览器。
-- omp 把全部 MCP 工具叠加在角色白名单之外（前言不写 `mcp` 就全带），资料研究员每次调用都带着 MCP 搜索/抓取工具，却按模板先去开浏览器。
+- omp 把全部 MCP 工具叠加在角色白名单之外（前言不写 `mcp` 就全带），工具表里资料研究员每次调用都带着 MCP 搜索/抓取工具，却按模板先去开浏览器。（2026-12-15 更正：工具表里列着不等于调得通，作者实测 omp 子代理里调不到 MCP 工具，omp 的资料研究员后来改走 `magpie` 命令行，见 [omp 的资料研究员改用 magpie 命令行联网](2026-12-15-researcher-magpie-cli.md)。）
 - 抓取工具打不开某一页时没有「换真实浏览器打开这一页」的路径，降级方向只有「CDP 不可用 → 内置工具」一种。
 
 ## Decision
@@ -19,7 +19,7 @@ Related: [导入、审稿、去味、部署与路由按作者时刻重组](../ar
 - 置信度口径从「走内置兜底就封顶 medium」改为按证据：只读到搜索摘要、没打开原文的信息才封顶 medium；MCP 抓取读到正文不封顶。返回 JSON 的 `search_engine` 取值增加 `mcp`。
 - 全部途径都失败时照旧返回 `status: "failed"`，端口没开写 `cdp_unavailable`，由主会话征得作者同意后启动浏览器再派，或主会话自己检索；不编造。
 - 各宿主：
-  - omp：`generate-omp-agents.py` 的 `RESEARCHER_REPLACEMENTS` 跟着模板改写，次选仍是 `web_search` 加能读网址的 `read`；产物 `references/omp/agents/story-researcher.md` 重新生成，前言不变（MCP 工具照常叠加）。
+  - omp：`generate-omp-agents.py` 跟着模板改写，次选是 `web_search` 加能读网址的 `read`；产物 `references/omp/agents/story-researcher.md` 重新生成，前言不变。omp 子代理里 MCP 联网工具调不通，同日改为 `magpie` 命令行优先，见 [omp 的资料研究员改用 magpie 命令行联网](2026-12-15-researcher-magpie-cli.md)。
   - ZCode：正文逐字跟随模板，产物重新生成。
   - Codex、OpenCode：部署期生成的正文逐字跟随模板，不改生成器。
   - Antigravity：自定义子代理不假定有 MCP 与内置联网工具，生成器删掉第二、三步，只留「CDP 可用时研究，否则交回父会话」，步骤重新编号为三步；适配锚点换成新模板的句子（核心原则、MCP 说明句、优先级代码块、失败协议小节、两处步骤标题、`search_engine` 取值），漂移时生成器退出 2，`check-antigravity-adapter.sh` 的变异测试改钉 MCP 说明句。

@@ -17,7 +17,7 @@ Related: [omp 部署 7 个分工助手](2026-12-12-omp-agents.md)（`model: haik
 - 模板 `skills/story-setup/references/templates/agents/story-researcher.md` 的 `model` 由 `sonnet` 改为 `haiku`，`maxTurns: 20` 不动；前沿注释写明理由（检索读大量网页，例行查证用快模型；很关键且要求准确的查证由调用方换强模型或自己查）。正文不变：来源分级、至少两个独立来源交叉、置信度口径本来就是独立于模型档位的流程约束。
 - 路由 `skills/story/SKILL.md`「查资料」的派发说明加一句档位规则：例行查证直接派；资料很关键且必须准确时才用强模型——派发时能选模型就给这次调用选强模型，不能选就由主会话自己查（做法同助手不可用时的兜底）。
 - 各宿主按既有映射落地：
-  - omp：`scripts/generate-omp-agents.py` 的 `FAST_ROLES` 加入 `story-researcher`，产物前言多一行 `model: "@smol"`；`web_search` 与 `read` 不变，MCP 工具照常叠加。
+  - omp：`scripts/generate-omp-agents.py` 的 `FAST_ROLES` 加入 `story-researcher`，产物前言多一行 `model: "@smol"`；`web_search` 与 `read` 不变，前言不写 `mcp`。同日稍后 omp 的联网途径改成 `magpie` 命令行优先，见 [omp 的资料研究员改用 magpie 命令行联网](2026-12-15-researcher-magpie-cli.md)。
   - Antigravity：`generate-antigravity-agents.mjs` 按 `haiku → flash` 落成 `model: flash`，生成器不改。
   - OpenCode：`deploy-opencode.md` 的分级表把 `story-researcher` 从中端移到低端，逐级提问与「部署明细」的模型配置摘要同步。
   - ZCode、Codex：生成器本来就不按模板档位选模型（ZCode 一律 `inherit`，Codex 的 TOML 不写模型），维持不变。
