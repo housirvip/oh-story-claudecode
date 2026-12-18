@@ -206,6 +206,19 @@ class DocBudgetCliTests(unittest.TestCase):
         self.assertEqual(missing.returncode, 1, missing.stdout)
         self.assertIn("路径「拼错」登记的小节找不到：m.md#不存在的节", missing.stdout)
 
+    def test_checkout_line_endings_do_not_change_section_reads(self) -> None:
+        # Windows 检出是 CRLF：标题行尾多一个 \r，`.*$` 吃不到它时所有小节都会报「找不到」。按字节写，两个平台的检出换行一样。
+        body = "# 手册\n前言\n## 决策路由\n路由\n### 细分\n细\n```\n## 围栏里不算标题\n```\n## 第二节\n很长很长很长\n"
+        manifest = {"files": [], "paths": [{"label": "按节读", "budget": 100, "files": ["m.md#决策路由", "m.md#第二节"]}]}
+        lf = self.run_checker({"m.md": body.encode("utf-8")}, manifest)
+        crlf = self.run_checker({"m.md": body.replace("\n", "\r\n").encode("utf-8")}, manifest)
+        total = len(re.sub(r"\s", "", "## 决策路由\n路由\n### 细分\n细\n```\n## 围栏里不算标题\n```")) + len(
+            re.sub(r"\s", "", "## 第二节\n很长很长很长")
+        )
+        for result in (lf, crlf):
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertRegex(result.stdout, re.compile(rf"\b{total}\s*/\s*100\b.*按节读"))
+
     def test_generated_brief_is_measured_by_running_its_script(self) -> None:
         script = "import json, sys\nassert sys.argv[1] == '--project'\nprint(json.dumps({'chars': int(sys.argv[3])}))\n"
         ok = self.run_checker(

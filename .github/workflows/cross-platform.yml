@@ -116,6 +116,7 @@ jobs:
           python scripts/test-publish-format.py
           python scripts/test-tracking-commit.py
           python scripts/test-storyctl.py
+          python scripts/test-doc-budget.py
       # Generate a GBK-class locale on Ubuntu so the GBK test in test-claude-hooks.mjs runs end-to-end.
       - name: Generate zh_CN.GBK locale (Chinese Windows simulation)
         if: matrix.os == 'ubuntu-latest'

@@ -55,8 +55,9 @@ const note = [];
 const strip = (text) => text.replace(/\s/g, "").length;
 
 // 取「文件#小节」：从标题行到下一个同级或更高级标题（跳过代码围栏里的行）。
+// 两种换行都认：Windows 检出是 CRLF，只按 \n 分会让标题行尾留一个 \r，`.*$` 吃不到它，所有小节都会报找不到。
 const sectionOf = (text, anchor) => {
-  const lines = text.split("\n");
+  const lines = text.split(/\r?\n/);
   let fence = false;
   let start = -1;
   let level = 0;

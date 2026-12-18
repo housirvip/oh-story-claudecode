@@ -1399,7 +1399,7 @@
         {
           "label": "通用 rubric",
           "files": [],
-          "budget": 15550
+          "budget": 15700
         },
         {
           "label": "短篇平台 rubric + 卖点保护",
@@ -1427,7 +1427,7 @@
           "budget": 18200
         }
       ],
-      "why": "2026-11-26 女频加强：新增 rubrics/female.md 并将晋江与番茄/七猫女频接入叠加路由，审稿 solo 最坏分支约 17.97K（远低于 35K 上限）。"
+      "why": "2026-11-26 女频加强：新增 rubrics/female.md 并将晋江与番茄/七猫女频接入叠加路由，审稿 solo 最坏分支约 17.97K（远低于 35K 上限）。2026-12-18：solo 改为照常派快模型的 consistency-checker，加了派发 prompt 与合并规则，通用 rubric 分支 15550→15700。"
     },
     {
       "label": "去AI味主会话",
