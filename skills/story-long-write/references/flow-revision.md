@@ -45,7 +45,7 @@
 ### Step 3：备份、改写与检测
 
 1. **备份与计字**：复制原稿到 `.story/work/修订原稿/{YYYYMMDD}_{原文件名}`（不放 `正文/`）；改章名须先移走旧正文文件防双文件撞车；跑 `node {skill 根}/scripts/storyctl.js wordcount measure --file {正文文件}` 记原字数。
-2. **改写**：有 `narrative-writer` 按 `agent-calls.md`「大修改写」派发；否则按 `flow-drafting.md` 与流派包自改。局部改不动范围外，不擅加细纲外剧情。
+2. **改写**：局部改动不超过 3 处时主会话按 `flow-drafting.md` 与流派包自改（待改章全文已读过，再派写手是多付一遍启动和读稿）；要整章重写或改动更多，有 `narrative-writer` 按 `agent-calls.md`「大修改写」派发，没有则自改。局部改不动范围外，不擅加细纲外剧情。
 3. **改后检测**：跑 `node {skill 根}/scripts/storyctl.js chapter check --project {书目录} --chapter {X} --fix-punctuation --plain`，复核碎句、空景与过场；删旁白点评留口语转折。硬伤清零，`review_required` 改净或附 `--ack <rule-id>:<理由>`；欠字不补、超字净删一次，仍超请作者选；篇幅大变时明说。
 4. **写后五项硬伤自检**：① 地域、时代与风俗常识不穿帮；② 空间动线、物理常识与物件时间线前后一致；③ 专业行业细节拿不准就写日常博弈，不硬编外行词；④ 人物在场、视角与前后口供一致；⑤ 去书面工整腔，留人物口语与当下反应。
 

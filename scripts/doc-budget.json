@@ -77,8 +77,8 @@
     },
     {
       "path": "skills/story-long-write/references/flow-revision.md",
-      "budget": 3200,
-      "why": "长篇回炉大修与症状诊断（合并原 workflow-revision/revision-diagnosis）。"
+      "budget": 3300,
+      "why": "长篇回炉大修与症状诊断（合并原 workflow-revision/revision-diagnosis；2026-12-18 加小修主会话直改的派发门槛）。"
     },
     {
       "path": "skills/story-long-write/references/benchmark-recall.md",
@@ -87,8 +87,8 @@
     },
     {
       "path": "skills/story-long-write/references/agent-calls.md",
-      "budget": 2400,
-      "why": "长篇子代理派发手册（只在派发子代理时读；2026-12-12 加 omp `task` 工具的填法）。"
+      "budget": 2500,
+      "why": "长篇子代理派发手册（只在派发子代理时读；2026-12-12 加 omp `task` 工具的填法；2026-12-18 加派发前估量规则）。"
     },
     {
       "path": "skills/story-long-write/references/tracking-protocol.md",

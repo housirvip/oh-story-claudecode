@@ -14,7 +14,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 ## Phase 0：预检与降级（必须先执行）
 
-1. **定请求模式**：`full`（默认，4 个 Agent：`story-architect`、`character-designer`、`narrative-writer`、`consistency-checker`）、`lean`（`story-architect` + `consistency-checker`）、`solo`（当前会话直审）。已在子代理内执行时禁止递归 spawn，直接降级 `solo`。
+1. **定请求模式**：`full`（4 个 Agent：`story-architect`、`character-designer`、`narrative-writer`、`consistency-checker`）、`lean`（`story-architect` + `consistency-checker`）、`solo`（当前会话直审）。作者点了模式照办；没点时按范围定：单章或短篇整篇用 `solo`（几个助手各付一遍启动开销、各读一遍同一份稿，审一章时这笔账比审稿本身还大），多章、整卷或全本用 `full`。已在子代理内执行时禁止递归 spawn，直接降级 `solo`。
 2. **查当前宿主角色与工具**（仅查当前宿主来源，不跨端扫描，不因其他端文件或部署标记降级）：
 
 | 宿主 | 角色来源与合法判定 | 派发工具 |
@@ -122,7 +122,7 @@ metadata: {"openclaw":{"source":"https://github.com/zenstory-ai/oh-story-claudec
 
 - **Phase 2（并行 Spawn）**：实际模式为 full/lean 时读 [references/agent-prompts.md](references/agent-prompts.md) 并行派发；不派缺失 Agent，每个 prompt 自包含路径、范围与 Schema。
 - **Phase 3（综合裁决）**：收齐结果按 `agent-prompts.md`「综合裁决」合并、去重、呈现分歧。
-- **Phase 4（输出报告）**：full/lean 用 `agent-prompts.md` 报告模板；降级或指定 solo 时读 [references/solo.md](references/solo.md) 执行并输出。
+- **Phase 4（输出报告）**：full/lean 用 `agent-prompts.md` 报告模板；降级或本次定为 solo 时读 [references/solo.md](references/solo.md) 执行并输出。
 - **追踪文件维护**：有 `追踪/_tracking-state.json` 的长篇且实际模式为 full/lean 时，收尾读 [references/review-tracking.md](references/review-tracking.md) 修订追踪；solo 不改 `追踪/`。
 
 ## 流程衔接
