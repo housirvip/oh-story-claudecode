@@ -4,6 +4,7 @@ description: |
   连续章节块与已有成果归一专家。新内容模式一次读取一个不重叠的连续章节块，提取轻量章节事实和跨章剧情点；已有成果模式只读取旧拆文结果做二次提取，严禁回读原文或覆盖用户文件。
   被 story-long-analyze Stage 2 按运行计划调用；只读原文与旧成果，只写、只改调用方指定的一份批次输入文件，不碰其他文件，不做跨书比较或创作评价。
 model: "@smol"
+thinking-level: xhigh
 tools: read, grep, glob, write, edit
 blocking: true
 skills: []

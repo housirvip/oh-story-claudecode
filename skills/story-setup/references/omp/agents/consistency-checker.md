@@ -6,6 +6,7 @@ description: |
   审稿、长篇写完一章后和短篇精修时被调用。
   不做任何创作判断。
 model: "@smol"
+thinking-level: high
 tools: read, grep, glob
 mcp: none
 blocking: true

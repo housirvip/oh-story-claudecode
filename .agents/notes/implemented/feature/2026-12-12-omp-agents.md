@@ -2,7 +2,7 @@
 
 Status: implemented
 Date: 2026-12-12
-Related: [新增 omp（oh-my-pi）宿主适配](2026-12-12-omp-adapter.md)（那篇的 Phase 1 决定不部署助手，本篇翻转其中助手这一条，规则仍不部署）、[五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)、[资料研究 MCP 联网工具优先](2026-12-15-researcher-mcp-first.md)、[资料研究员改用快模型](2026-12-15-researcher-fast-model.md)（本篇落地后资料研究员也钉 haiku）
+Related: [新增 omp（oh-my-pi）宿主适配](2026-12-12-omp-adapter.md)（那篇的 Phase 1 决定不部署助手，本篇翻转其中助手这一条，规则仍不部署）、[五端 Hook 引擎统一收口到单一 Node.js 共享核](../architecture/2026-11-21-unify-hooks-single-node-core.md)、[资料研究 MCP 联网工具优先](2026-12-15-researcher-mcp-first.md)、[资料研究员改用快模型](2026-12-15-researcher-fast-model.md)（本篇落地后资料研究员也钉 haiku）、[omp 助手钉模型角色与思考档](2026-12-18-omp-model-effort-pinning.md)（创作角色改写 @task 工作角色；thinking-level：创作与检查员 high、抽取/检索 xhigh）
 
 ## Problem
 

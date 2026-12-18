@@ -7,6 +7,7 @@ description: |
   写前对标召回、日更查旧信息、审稿查设定和作者直接提问时被调用。
   不做任何创作判断或修改。
 model: "@smol"
+thinking-level: xhigh
 tools: read, grep, glob
 mcp: none
 blocking: true

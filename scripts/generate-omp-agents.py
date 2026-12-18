@@ -27,8 +27,22 @@ _SPEC.loader.exec_module(zcode)
 TOOL_NAMES = {"Read": "read", "Glob": "glob", "Grep": "grep", "Write": "write", "Edit": "edit", "Bash": "bash"}
 TOOL_ORDER = ("read", "grep", "glob", "write", "edit", "bash", "web_search")
 # 模板里钉 haiku 的角色走 omp 的快模型角色（没配usable模型时 omp 回退主会话模型）：三个只读/机械角色，
-# 加上资料研究员（检索读大量网页，例行查证用快模型）；创作角色不写 model，继承主会话模型，和 ZCode 插件角色一致。
+# 加上资料研究员（检索读大量网页，例行查证用快模型）。
 FAST_ROLES = frozenset({"consistency-checker", "story-explorer", "chapter-extractor", "story-researcher"})
+# 创作角色写 omp 内置工作角色 @task（Subtask）：走角色解析、可经 modelRoles.task 单独配置，
+# 不随主会话临时切模型漂移（区别于 @default/不写 model 的主会话继承）。
+TASK_MODEL_ROLES = frozenset({"narrative-writer", "story-architect", "character-designer"})
+# 各角色钉的思考档位（omp thinking-level；模型没有可控档位时 omp 回退正常选择器，字段自动失效）：
+# 创作角色与一致性检查员 high（创作与推理型矛盾检测），章节抽取/查询/资料检索三角色 xhigh（作者显式指定）。
+THINKING_LEVELS = {
+    "narrative-writer": "high",
+    "story-architect": "high",
+    "character-designer": "high",
+    "consistency-checker": "high",
+    "chapter-extractor": "xhigh",
+    "story-explorer": "xhigh",
+    "story-researcher": "xhigh",
+}
 # 只读角色不接 MCP 服务器：omp 把 MCP 工具叠加在白名单之外，带联网或写入动作的 MCP 工具会绕开“只读”。
 READ_ONLY_ROLES = frozenset({"consistency-checker", "story-explorer"})
 # 模板里当宿主内置工具用的能力，omp 里要点名才给。
@@ -81,7 +95,7 @@ RESEARCHER_BODY_REPLACEMENTS = (
     ),
     ('"search_engine": "mcp | websearch | google | bing"', '"search_engine": "magpie | websearch | google | bing"'),
 )
-FRONTMATTER_KEYS = frozenset({"name", "description", "model", "tools", "blocking", "skills", "mcp"})
+FRONTMATTER_KEYS = frozenset({"name", "description", "model", "thinking-level", "tools", "blocking", "skills", "mcp"})
 
 
 def replace_tool_tokens(segment: str, quote: bool) -> str:
@@ -181,6 +195,11 @@ def render_file(source: Path) -> tuple[str, str]:
     output = ["---", f"name: {name}", *zcode.block_scalar(description)]
     if name in FAST_ROLES:
         output.append('model: "@smol"')
+    elif name in TASK_MODEL_ROLES:
+        output.append('model: "@task"')
+    level = THINKING_LEVELS.get(name)
+    if level:
+        output.append(f"thinking-level: {level}")
     limits = [f"tools: {', '.join(tools)}"]
     if name in READ_ONLY_ROLES:
         limits.append("mcp: none")

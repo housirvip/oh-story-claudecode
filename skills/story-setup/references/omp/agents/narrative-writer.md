@@ -5,6 +5,8 @@ description: |
   情绪弧线执行、开篇/收尾、三层去AI味（表达、叙事用笔、故事因果与变化）。
   写长篇章节、日更、改章和短篇正文时被调用。
   也可执行完整去AI味流程和格式合规检查。
+model: "@task"
+thinking-level: high
 tools: read, grep, glob, write, edit, bash
 blocking: true
 skills: []

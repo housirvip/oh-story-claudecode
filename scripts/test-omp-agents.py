@@ -36,7 +36,19 @@ EXPECTED_TOOLS = {
     "story-researcher": "read, grep, glob, write, bash, web_search",
 }
 FAST_ROLES = {"chapter-extractor", "consistency-checker", "story-explorer", "story-researcher"}
-ALLOWED_KEYS = {"name", "description", "model", "tools", "blocking", "skills", "mcp"}
+# 写 @task 工作角色（modelRoles.task 可单独配置，不随主会话临时切模型走）的创作角色；
+# 思考档位：创作角色与一致性检查员 high，抽取/检索三角色 xhigh（与生成器同步）。
+TASK_MODEL_ROLES = {"narrative-writer", "story-architect", "character-designer"}
+THINKING_LEVELS = {
+    "chapter-extractor": "xhigh",
+    "character-designer": "high",
+    "consistency-checker": "high",
+    "narrative-writer": "high",
+    "story-architect": "high",
+    "story-explorer": "xhigh",
+    "story-researcher": "xhigh",
+}
+ALLOWED_KEYS = {"name", "description", "model", "thinking-level", "tools", "blocking", "skills", "mcp"}
 
 
 def run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -165,23 +177,28 @@ def test_role_specific_adaptation() -> None:
             '"search_engine": "mcp | websearch | google | bing"\n',
         )
         write_text(source / "chapter-extractor.md", f"---\nname: chapter-extractor\ndescription: x\n{base}---\nBody.\n")
+        write_text(source / "narrative-writer.md", f"---\nname: narrative-writer\ndescription: x\n{base}---\nBody.\n")
         result = run("--source", str(source), "--dest", str(destination))
         assert result.returncode == 0, result.stdout + result.stderr
 
         checker, _ = frontmatter(destination / "consistency-checker.md")
         assert checker["model"] == '"@smol"' and checker["tools"] == "read, grep, glob, write, edit"
-        assert checker["mcp"] == "none"
+        assert checker["mcp"] == "none" and checker["thinking-level"] == "high"
 
         architect_like, extractor_body = frontmatter(destination / "chapter-extractor.md")
         assert architect_like["model"] == '"@smol"'
-        assert "mcp" not in architect_like
+        assert "mcp" not in architect_like and architect_like["thinking-level"] == "xhigh"
+
+        writer, _ = frontmatter(destination / "narrative-writer.md")
+        assert writer["model"] == '"@task"' and writer["thinking-level"] == "high"
         assert "不提供 Claude inline hook 的 per-agent 写入强隔离" in extractor_body
         assert "只能用 `write`/`edit` 写调用方指定的单个 `_analysis_cache/输入-{批次ID}.md`" in extractor_body
 
         researcher, researcher_body = frontmatter(destination / "story-researcher.md")
         assert researcher["tools"] == "read, grep, glob, write, bash, web_search"
-        # 资料研究员读大量网页，按模板的 haiku 走快模型。
+        # 资料研究员读大量网页，按模板的 haiku 走快模型；思考档位按作者指定钉 xhigh。
         assert researcher["model"] == '"@smol"' and "mcp" not in researcher, researcher
+        assert researcher["thinking-level"] == "xhigh", researcher
         assert "WebSearch/webReader" not in researcher_body and "webReader" not in researcher_body
         assert "WebSearch" not in researcher_body
         assert "```text" not in researcher_body
@@ -265,7 +282,8 @@ def test_committed_agents_follow_omp_contract() -> None:
         assert meta["tools"] == EXPECTED_TOOLS[path.stem], path
         assert meta["blocking"] == "true", (path, "omp 默认异步，不阻塞主会话会在写手交稿前继续往下走")
         assert meta["skills"] == "[]", (path, "子会话不需要 14 个 skill 的清单")
-        assert ("model" in meta) == (path.stem in FAST_ROLES), path
+        assert meta.get("model") == ('"@smol"' if path.stem in FAST_ROLES else '"@task"'), (path, meta.get("model"))
+        assert meta.get("thinking-level") == THINKING_LEVELS[path.stem], (path, meta.get("thinking-level"))
         assert ".claude/skills/" not in body and "当前 Claude 部署" not in body
         template = (REPO_ROOT / "skills/story-setup/references/templates/agents" / path.name).read_text(encoding="utf-8")
         has_reference_path = ".claude/skills/story-setup/references/agent-references/" in template
@@ -284,7 +302,8 @@ def test_committed_agents_follow_omp_contract() -> None:
     for name in ROLE_NAMES - set(READ_ONLY_TOOLS):
         assert "mcp" not in frontmatter(AGENTS_DIR / f"{name}.md")[0], name
     writer, writer_body = frontmatter(AGENTS_DIR / "narrative-writer.md")
-    assert "model" not in writer and "omp 任务助手 `narrative-writer`" not in writer_body
+    assert writer["model"] == '"@task"' and writer["thinking-level"] == "high"
+    assert "omp 任务助手 `narrative-writer`" not in writer_body
 
 
 def test_generator_parsers_are_shared_with_zcode() -> None:

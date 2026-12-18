@@ -5,6 +5,8 @@ description: |
   钩子/悬念/反转等节奏设计、情绪弧线设计、范围控制审查。
   开书定设定、出卷纲细纲、导入反推细纲和短篇构思时被调用。
   也可审查已有内容的结构问题。
+model: "@task"
+thinking-level: high
 tools: read, grep, glob, write, edit
 blocking: true
 skills: []

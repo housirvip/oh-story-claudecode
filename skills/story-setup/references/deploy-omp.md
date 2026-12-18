@@ -28,11 +28,11 @@
 
 - `tools` 是白名单：`disallowedTools` 的限制靠不列出对应工具实现，只读角色在 omp 里根本没有 `write`/`edit`/`bash`。
 - 只读角色另加 `mcp: none`：omp 把 MCP 工具叠加在白名单之外，不关掉的话检查员和查询员也能看到会联网或写入的 MCP 工具。
-- 不写 `thinking-level`：档位由 omp 决定；要给某个角色钉档位，在生成器里加。
+- `thinking-level`：创作角色与一致性检查员钉 `high`，抽取/检索三角色钉 `xhigh`。
 - 调用形状是 `task({context, tasks})`：`tasks[]` 每项带 `agent`，`context` 必填（写项目目录与本次目标），缺了整次调用被拒。
 - 全部 `blocking: true`：omp 默认把子助手放后台，主会话会在写手交稿前继续往下走；阻塞后结果随本次 `task` 调用返回。
 - `skills: []`：子会话不带 14 个 skill 的清单，参考资料按路径读；omp 也不把项目说明文件发给子会话。
-- `model`：模板钉 haiku 的四个角色（三个只读/机械角色加资料研究员）用 omp 快模型角色 `@smol`（没有可用模型时 omp 回退主会话模型），创作角色不写 `model`、继承主会话，同 ZCode。
+- `model`：模板钉 haiku 的四个角色用 omp 快模型角色 `@smol`，创作角色写 `@task`（可经 `modelRoles.task` 配置）。
 - omp 没有 `maxTurns`，子助手默认有 200 次请求的软预算。
 - 不移植 Claude 的单角色 inline hook：拆文助手的单文件写入范围由角色正文约束，调用方复核回执与产物路径，同 ZCode。
 

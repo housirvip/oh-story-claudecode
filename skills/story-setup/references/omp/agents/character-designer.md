@@ -4,6 +4,8 @@ description: |
   角色设计与对话创作专家。负责角色设定、语言风格档案、动机链、人物弧线、
   对话质量、角色关系设计。开书定人物、短篇构思和审稿时被调用。
   也可审查角色一致性和对话质量。
+model: "@task"
+thinking-level: high
 tools: read, grep, glob, write, edit
 blocking: true
 skills: []
